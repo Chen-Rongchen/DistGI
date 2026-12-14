@@ -1,0 +1,49 @@
+[workspace]
+name = "distgi"
+version = "1.0.0"
+description = "Four-arm variance-interaction inference and reuse-based cell allocation for single-cell combinatorial perturbation screens"
+channels = ["conda-forge", "bioconda"]
+platforms = ["linux-64"]
+
+[dependencies]
+python = "3.11.*"
+numpy = ">=2.0,<3"
+scipy = ">=1.14,<2"
+pandas = ">=2.2,<3"
+anndata = ">=0.10,<0.13"
+h5py = ">=3.10,<4"
+scikit-learn = ">=1.5,<2"
+statsmodels = ">=0.14,<0.16"
+openpyxl = ">=3.1,<4"
+
+[feature.figures.dependencies]
+r-base = "4.4.*"
+r-tidyverse = "*"
+r-ggdist = "*"
+r-ggbeeswarm = "*"
+r-ggrepel = "*"
+r-ggforce = "*"
+r-scales = "*"
+r-patchwork = "*"
+r-cowplot = "*"
+r-gridextra = "*"
+r-svglite = "*"
+r-ragg = "*"
+r-cairo = "*"
+r-systemfonts = "*"
+r-openxlsx2 = "*"
+r-ggrastr = "*"
+r-jsonlite = "*"
+bioconductor-plotgardener = ">=1.12.0,<2"
+
+[environments]
+default = { solve-group = "default" }
+figures = { features = ["figures"], solve-group = "figures" }
+
+[tasks]
+verify = "python scripts/verify_reproducibility.py"
+verify-figures = "python paper/figures/scripts/verify_render.py"
+extract-cache = "python paper/figures/scripts/00_extract_cache.py"
+
+[feature.figures.tasks]
+plot-paper = { cmd = "bash scripts/run_all.sh", cwd = "paper/figures" }

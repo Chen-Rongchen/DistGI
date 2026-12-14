@@ -1,0 +1,102 @@
+cff-version: 1.2.0
+message: Cite DistGI if you use this software or reproducible analysis pipeline.
+title: "DistGI: Shared perturbation structure and variance-interaction inference in single-cell combinatorial screens"
+type: software
+version: 1.0.0
+date-released: 2026-12-14
+license: MIT
+repository-code: https://github.com/Chen-Rongchen/DistGI
+authors:
+  - family-names: Chen
+    given-names: Rongchen
+references:
+  - type: article
+    title: Exploring genetic interaction manifolds constructed from rich single-cell phenotypes
+    doi: 10.1126/science.aax4438
+    authors:
+      - family-names: Norman
+        given-names: Thomas M.
+      - family-names: Horlbeck
+        given-names: Max A.
+      - family-names: Replogle
+        given-names: Joseph M.
+      - family-names: Ge
+        given-names: Alex Y.
+      - family-names: Xu
+        given-names: Albert
+      - family-names: Jost
+        given-names: Marco
+      - family-names: Gilbert
+        given-names: Luke A.
+      - family-names: Weissman
+        given-names: Jonathan S.
+    journal: Science
+    year: 2019
+  - type: article
+    title: Combinatorial single-cell CRISPR screens by direct guide RNA capture and targeted sequencing
+    doi: 10.1038/s41587-020-0470-y
+    authors:
+      - family-names: Replogle
+        given-names: Joseph M.
+      - family-names: Norman
+        given-names: Thomas M.
+      - family-names: Xu
+        given-names: Albert
+      - family-names: Hussmann
+        given-names: Jeffrey A.
+      - family-names: Chen
+        given-names: Jin
+      - family-names: Cogan
+        given-names: J. Zachery
+      - family-names: Meer
+        given-names: Elliott J.
+      - family-names: Terry
+        given-names: Jessica M.
+      - family-names: Riordan
+        given-names: Daniel P.
+      - family-names: Srinivas
+        given-names: Niranjan
+      - family-names: Fiddes
+        given-names: Ian T.
+      - family-names: Arthur
+        given-names: Joseph G.
+      - family-names: Alvarado
+        given-names: Luigi J.
+      - family-names: Pfeiffer
+        given-names: Katherine A.
+      - family-names: Mikkelsen
+        given-names: Tarjei S.
+      - family-names: Weissman
+        given-names: Jonathan S.
+      - family-names: Adamson
+        given-names: Britt
+    journal: Nature Biotechnology
+    year: 2020
+  - type: article
+    title: Efficient combinatorial targeting of RNA transcripts in single cells with Cas13 RNA Perturb-seq
+    doi: 10.1038/s41592-022-01705-x
+    authors:
+      - family-names: Wessels
+        given-names: Hans-Hermann
+      - family-names: Méndez-Mancilla
+        given-names: Alejandro
+      - family-names: Hao
+        given-names: Yuhan
+      - family-names: Papalexi
+        given-names: Efthymia
+      - family-names: Mauck
+        given-names: William M.
+      - family-names: Lu
+        given-names: Lu
+      - family-names: Morris
+        given-names: John A.
+      - family-names: Mimitou
+        given-names: Eleni P.
+      - family-names: Smibert
+        given-names: Peter
+      - family-names: Sanjana
+        given-names: Neville E.
+      - family-names: Satija
+        given-names: Rahul
+    journal: Nature Methods
+    year: 2023
