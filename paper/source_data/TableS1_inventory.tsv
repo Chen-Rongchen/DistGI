@@ -1,0 +1,4 @@
+Dataset	System	Accession	Screen pairs	Tests	BH / BY	min q(BH)	FPR at 0.05	Reuse-weighted CV²(√w)	R0 gain	R1 gain	R2 gain
+Norman	CRISPRa, K562	GSE133344	131	6550	591 / 268	0.0002	0.060	0.0091	39.4%	8.3%	14.7%
+Replogle	CRISPRi, K562	GSE146194	36	1800	72 / 7	0.0045	0.048	0.0219	46.7%	14.6%	20.0%
+Wessels	Cas13d, THP-1	GSE213957	142	7100	0 / 0	0.1242	—	—	—	—	—
