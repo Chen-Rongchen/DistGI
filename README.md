@@ -1,6 +1,6 @@
 # DistGI
 
-[Changelog](CHANGELOG.md) · [License](LICENSE) · [Methods overview](docs/methods_overview.md) · [Data sources](docs/data_sources.md)
+[Changelog](CHANGELOG.md) · [License](LICENSE) · [Methods overview](docs/methods_overview.md) · [Data sources](docs/data_sources.md) · [FDPS integrity summary](docs/fdps_integrity_summary.md)
 
 DistGI is an analysis and experimental-design framework for four-arm variance (dispersion) interaction inference in combinatorial single-cell perturbation screens. In a four-arm design comprising a non-targeting control ($\mathrm{NT}$), two single perturbations ($A$, $B$) and their double perturbation ($AB$), DistGI evaluates the log-variance interaction contrast
 
@@ -35,7 +35,7 @@ pixi run plot-paper
 | `results/tables/` | Frozen summary tables required to reproduce all manuscript figures and checks |
 | `paper/figures/` | R (`ggplot2` + `plotgardener`) figure scripts, plotting caches, figure legends, and PDF typography verifier |
 | `paper/source_data/` | Per-panel Source Data workbooks (`SourceData_Fig1–4.xlsx`, `SourceData_FigS1–S2.xlsx`) and `TableS1_inventory.{xlsx,tsv}` |
-| `docs/` | [Methods overview](docs/methods_overview.md) and [public screen data sources](docs/data_sources.md) |
+| `docs/` | [Methods overview](docs/methods_overview.md), [public screen data sources](docs/data_sources.md), and [Replogle *FDPS* integrity summary](docs/fdps_integrity_summary.md) |
 
 ## Reproducing full analyses from raw screens
 

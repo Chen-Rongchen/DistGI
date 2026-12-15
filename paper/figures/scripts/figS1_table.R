@@ -33,9 +33,11 @@ dir.create(out, showWarnings = FALSE, recursive = TRUE)
 write.table(inv, file.path(out, "TableS1_inventory.tsv"), sep = "\t", quote = FALSE, row.names = FALSE)
 note_txt <- paste0(
   "Note: Reuse-weighted CV²(√w) = CV_p²(√w) = E_p[w] / E_p[√w]² − 1 ",
-  "with reuse weights p_a = √r_a / Σ_b √r_b, where r_a is arm reuse multiplicity ",
-  "and w_a is the program-averaged kurtosis weight (κ_a − 1). ",
-  "R0, R1, and R2 gains report median paired RMSE reductions relative to observed arm allocations."
+  "with reuse weights p_a = √r_a / Σ_b √r_b, where r_a is arm reuse multiplicity (number of pair contrasts containing arm a) ",
+  "and w_a is the cross-program mean kurtosis weight (κ_ap − 1) across the 50 Hallmark programs. ",
+  "R0, R1, and R2 gains report median per-replicate paired RMSE reductions of reuse-based allocation relative to observed arm allocations across 100 paired replicates at fixed total cell budgets of 60,000 (Norman) and 20,000 (Replogle): ",
+  "R0, without replacement subject to observed arm capacities (finite-inventory regime); R1, with replacement subject to observed capacity ceilings; R2, with replacement without ceilings. ",
+  "Em-dashes (—) indicate analyses not applicable to Wessels (zero individual discoveries; excluded from dataset-matched null calibration and allocation resampling)."
 )
 wb <- wb_workbook()$add_worksheet("TableS1")$
   add_data(x = inv, dims = "A1")$
