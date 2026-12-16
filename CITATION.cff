@@ -4,7 +4,7 @@ title: "Shared perturbation structure shapes the interpretation and precision of
 type: software
 version: 2.2.0
 date-released: 2026-12-16
-# Zenodo DOI: update for the v2.2.0 archive at release (v2.1.0 archive: 10.5281/zenodo.25294670).
+doi: 10.5281/zenodo.25298277
 license: MIT
 repository-code: https://github.com/Chen-Rongchen/DistGI
 authors:
