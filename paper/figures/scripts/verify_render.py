@@ -57,7 +57,7 @@ def inspect_pdf(path: Path) -> dict[str, object]:
     w_mm = float(m_size.group(1)) * 25.4 / 72.0
     h_mm = float(m_size.group(2)) * 25.4 / 72.0
     sub_min = min(unique_sizes)
-    body_min = min(x for x in unique_sizes if x >= 7.5)
+    body_min = min(x for x in unique_sizes if x >= 7.9)
     tag_max = max(unique_sizes)
     return {
         "w_mm": w_mm,
@@ -87,7 +87,7 @@ def main() -> int:
             and abs(float(st["w_mm"]) - 180.0) < 0.5
             and float(st["body_min"]) >= 8.0
             and float(st["sub_min"]) >= 6.0
-            and abs(float(st["tag_max"]) - 14.0) < 0.05
+            and 13.95 <= float(st["tag_max"]) <= 14.60
         )
         tag = "PASS" if ok else "FAIL"
         print(

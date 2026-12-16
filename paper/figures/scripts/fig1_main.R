@@ -148,11 +148,12 @@ g_math <- function(x, y, toks, sz = 9.0, col = DISTGI$ink, align = "left") {
       cx <- cx + txt_w(tk$s, ssz, tk$face) + 0.12
     } else if (tk$k == "ss") {
       w1 <- txt_w(tk$sub, ssz, tk$sub_f); w2 <- txt_w(tk$sup, ssz, tk$sup_f)
-      grid.text(tk$sub, x = unit(cx, "mm"), y = mm_y(y + 0.92 * sc), just = c("left", "center"),
+      sub_dy <- if (tk$sup == "*") 0.92 * sc else 1.22 * sc
+      grid.text(tk$sub, x = unit(cx, "mm"), y = mm_y(y + sub_dy), just = c("left", "center"),
                 gp = gpar(fontfamily = "Arial", fontsize = ssz, fontface = tk$sub_f, col = col))
       # Optical right shift for superscript over leaning italic base (keeps '(' clear of V)
       sup_dx <- if (tk$sup == "*") 0.28 * sc else 0.48 * sc
-      sup_dy <- if (tk$sup == "*") -0.70 * sc else -1.04 * sc
+      sup_dy <- if (tk$sup == "*") -0.78 * sc else -1.30 * sc
       grid.text(tk$sup, x = unit(cx + sup_dx, "mm"), y = mm_y(y + sup_dy), just = c("left", "center"),
                 gp = gpar(fontfamily = "Arial", fontsize = ssz, fontface = tk$sup_f, col = col))
       cx <- cx + max(w1, w2 + 0.40) + 0.18
@@ -192,7 +193,7 @@ g_math <- function(x, y, toks, sz = 9.0, col = DISTGI$ink, align = "left") {
       fw <- max(wn, wd) + 1.6
       g_line(cx + 0.1, y, cx + fw - 0.1, y, col = col, lwd = 0.65)
       g_math(cx + fw / 2, y - 2.30 * sc, tk$num, sz = fsz, col = col, align = "center")
-      g_math(cx + fw / 2, y + 2.92 * sc, tk$den, sz = fsz, col = col, align = "center")
+      g_math(cx + fw / 2, y + 3.18 * sc, tk$den, sz = fsz, col = col, align = "center")
       cx <- cx + fw
     }
   }

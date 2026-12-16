@@ -58,4 +58,4 @@ Raw single-cell count matrices and processed `.h5ad` files (~12 GB) are excluded
 
 ## Citation
 
-Cite DistGI and the primary public screens using [CITATION.cff](CITATION.cff).
+Cite DistGI (`v2.0.0`, Zenodo DOI: [10.5281/zenodo.25283435](https://doi.org/10.5281/zenodo.25283435)) and the primary public screens using [CITATION.cff](CITATION.cff).

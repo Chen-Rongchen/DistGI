@@ -35,7 +35,14 @@ pg_render_both <- function(pdf, png, w_mm, h_mm, draw) {
     pageCreate(width = w_mm, height = h_mm, default.units = "mm", showGuides = FALSE)
     draw()
   }, finally = dev.off())
-  cairo_pdf(pdf, width = w_mm / 25.4, height = h_mm / 25.4, family = "Arial")
+  Cairo::CairoFonts(
+    regular    = "Arial:style=Regular",
+    bold       = "Arial:style=Bold",
+    italic     = "Arial:style=Italic",
+    bolditalic = "Arial:style=Bold Italic",
+    symbol     = "Arial:style=Regular"
+  )
+  Cairo::CairoPDF(pdf, width = w_mm / 25.4, height = h_mm / 25.4, family = "Arial", bg = "white")
   tryCatch({
     pageCreate(width = w_mm, height = h_mm, default.units = "mm", showGuides = FALSE)
     draw()
