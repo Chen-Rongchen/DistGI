@@ -1,0 +1,22 @@
+item	files	interpretation
+Fig1	SourceData_Fig1.xlsx	Cell scores and arm SDs
+Fig2a,d	norman_records.tsv, replogle_records.tsv, wessels_records.tsv	V_raw is I_V. M and mean_A and mean_B use control SD units. M_lo/hi and V_lo/hi are pointwise 2000-draw bootstrap limits
+Fig2b	marginal.tsv, marginal_raw.tsv	2000 draws per screen with B=9999. Program indices are zero based
+Fig2c	depth_discoveries.tsv, norman_depth_arm_retention.tsv	Original common family, Subset, first multinomial and first hypergeometric draw
+Fig3a,b	q6_null_shared.tsv	Coefficients defined in Methods. Read null as literal text in scheme
+Fig3c,d	paired.tsv, paired_raw.tsv, nt_counterfactual_repeats.tsv, wessels_arm_size_reference.tsv	Split is separate minus shared. Gamma is shared minus separate
+Fig4a	allocation_effective_weights.tsv, allocation_efficiency_theory.tsv, allocations.tsv, wessels_weights.tsv	Active arms only. Frequency means reuse
+Fig4b,c	replay.tsv, r2_components.tsv	Original means abundance. Gains are fractions. Columns starting legacy are rounding checks only
+Fig4d	pilot_summary.tsv, pilot_raw.tsv	100 trials per network and scenario at 20 percent pilot
+FigS1a,b	*_records.tsv, *_stratified.tsv, leave_one.tsv	omit columns give leave-one effects. Missing entries are below the eligibility floor
+FigS1c,d	*_coverage.tsv, non_FDPS.tsv, blocked_split.tsv, blocked_split_raw.tsv	Partition counts, adjusted reduced family and balanced splits
+FigS2a,b	depth_discoveries.tsv, depth_effects.tsv, norman_depth_sensitivity_calibrated.tsv	thin is multinomial. hyper is hypergeometric. Draw 00 was formally tested
+FigS2c,d	depth_repeats.tsv, norman_depth_variance_ratios.tsv, hyper_arm_ratios.tsv	Variance ratios are resampled over subset and subset over original
+FigS3a-d,f	marginal.tsv, family_raw.tsv, family_summary.tsv	Keep null as literal text in model. FDR estimated by mean FDP across 100 complete families
+FigS3e	calibration_study.tsv, calibration_study_norman_ratio.tsv	Parametric simulations at B=1999
+FigS4a,b	genes.tsv, norman_median.tsv, norman_zscore.tsv, *_sqrt.tsv	Retained genes, alternate scaling and program definitions
+FigS4c,d	small_mean.tsv	144 exploratory BH records with absolute M at most 0.2
+Tables S1-S3	thresholds.tsv, concordant_candidates.tsv, depth_candidates.tsv, bias_variance.tsv	92 common three-condition BH candidates. Filter BY_four for 22 candidates. Supplementary TSVs are in supplementary
+FigS5 and Table S4	TableS4_truth.tsv, truth_networks.tsv	Paired estimates and network-level MCSEs. Seed 20261216. Single errors count all ten arms, repeated across the two strata. Empty observed strata contribute zero counts. Oracle and error fields are undefined for all_zero
+Results 1-2	reference_signs.tsv	Control is log variance of the double arm relative to NT. V_raw is the four-arm contrast. BY_four flags the 22 concordant Norman records
+Results 2 and Fig3c	candidate_splits.tsv, candidate_splits_raw.tsv	Norman four-condition BY intersection. Match compares IV in each half with full-sample V_raw. First half assigns single-arm directions. Second half evaluates the disjoint contrast. Filter summary by V_raw < 0 and S_A > 0 and S_B > 0 for the 19 records. Join by pair_id and program. Rep indexes the 100 paired splits from 0 to 99. No reselection or independent validation

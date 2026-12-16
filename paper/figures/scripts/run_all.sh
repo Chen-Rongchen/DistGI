@@ -5,11 +5,7 @@ set -euo pipefail
 mkdir -p final supplementary ../source_data
 
 Rscript scripts/fig1_main.R
-Rscript scripts/fig2_main.R
-Rscript scripts/fig3_main.R
-Rscript scripts/fig4_main.R
-Rscript scripts/figS1_main.R
-Rscript scripts/figS2_main.R
-Rscript scripts/figS1_table.R
+Rscript scripts/v2_render_main.R
+Rscript scripts/v2_render_supp.R
 
-echo "All figures, Table S1, and Source Data workbooks generated."
+echo "All main figures (Fig. 1-4) and supplementary figures (Fig. S1-S5) generated."

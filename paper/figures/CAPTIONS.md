@@ -1,114 +1,32 @@
-# Figure and Supplementary Material Legends
+# Figure captions
 
-## Main figure legends
+## Main figures
 
-**Fig. 1. Shared perturbation structure, error covariance and cell allocation.** (a) Conceptual
-framework on a minimal two-contrast network ($A + B$ and $A + C$). Left: shared control
-($\mathrm{NT}$) and single perturbation $A$ (blue; illustrative reuse $r_a = 2$ versus $r_a = 1$
-for unshared arms); schematic single-cell distributions compare double-perturbation variance
-$V_{AB}$ (teal) with its multiplicative reference $V_{AB}^{(0)} = V_A V_B / V_{\mathrm{NT}}$
-(dashed coral), defining $I_V = \log(V_{AB}/V_{AB}^{(0)}) = \ell_{AB} - \ell_A - \ell_B + \ell_{\mathrm{NT}}$
-with $\ell_a = \log V_a$. Top right: an error $e_A = +\delta$ enters $\widehat{S}_A$ and
-$\widehat{I}_V$ with opposite signs; under independent arm errors,
-$\operatorname{Cov}(\widehat{S}_A, \widehat{I}_V) = -\operatorname{Var}(e_A) - \operatorname{Var}(e_{\mathrm{NT}})$
-(schematic negative-covariance ellipse in repeated-sampling error coordinates $(e_{S_A}, e_{I_V})$).
-Bottom right: fixed-budget allocation $n_a^* \propto \sqrt{r_a w_a}$ and reuse-only baseline
-$n_a^* \propto \sqrt{r_a}$, compared with equal allocation on a common percentage scale for this
-illustrative six-arm network. (b) Norman four-arm example (`SNAI1 + ZBTB10`, E2F targets): left,
-cell-level program scores (violins with overlaid cells, mean $\pm$ 1 SD, cell counts $n$ in ticks);
-right, arm SDs ($AB$ observed in teal) versus the multiplicative reference
-$\mathrm{SD}(A)\cdot\mathrm{SD}(B)/\mathrm{SD}(\mathrm{NT}) = 0.241$ (coral diamond). Both single
-perturbations widen variance relative to $\mathrm{NT}$, while $AB$ (SD 0.159) falls below the
-multiplicative reference ($\mathrm{SD\ ratio} = 0.66$, $I_V = -0.83$) yet remains wider than
-$\mathrm{NT}$. Underlying panel data: `paper/source_data/SourceData_Fig1.xlsx`.
+### Figure 1 — The four-arm reference and cell allocation
+(a) The A + B and A + C contrasts share the control (NT) and A arms. Under independent arm errors, the single-arm shift and the interaction have negatively correlated estimation errors. In the allocation example, NT and A each enter two contrasts ($r_a=2$), while B, C, AB and AC each enter one ($r_a=1$). Equal allocation assigns 16.7% of cells to each arm. With equal precision weights, reuse weighting assigns 20.7% to each shared arm and 14.6% to each remaining arm. For unequal weights the first-order optimum follows $n_a^*\propto\sqrt{r_a w_a}$. (b) Norman E2F targets scores for *SNAI1*, *ZBTB10* and their combination. Violin widths show score distributions, dots show cells and black symbols show means and SDs. The observed double-arm SD of 0.159 divided by the multiplicative prediction of 0.241 (red diamond) gives an SD ratio of 0.66 and $I_V=-0.83$.
 
-**Fig. 2. Calibrated variance-interaction landscape and measurement sensitivity.** (a) BH- and
-BY-significant discoveries per screen (light slate, BH; dark slate, BY; total tests in parentheses).
-(b) Standardised mean interaction $M$ versus variance interaction $I_V$ across all 15,450
-pair–program records, coloured by dataset where BH-significant (grey, non-significant); shaded band
-marks $|M| \le 0.20$ (144 of 591 Norman BH discoveries, 39 also BY-significant). (c) Dataset-matched
-empirical type I error calibration for Norman and Replogle at $\alpha = 0.01$ (open: 4/400 Norman,
-5/400 Replogle) and $\alpha = 0.05$ (filled: 24/400 Norman, 19/400 Replogle; $M = 400$ null
-replicates, $B = 1,999$ resamples; 95% Wilson CIs; dashed lines, nominal $\alpha$). (d) Norman
-cell-selection and sequencing-depth sensitivity across the 130-pair common family: left, BH
-discoveries in Original cells, high-depth Subset ($\ge 7,335$ UMIs) and multinomial-thinned
-Resampled cells (7,335 UMIs), split into Retained from Original and New; right, retention rates
-stratified by Original sign ($I_V < 0$, indigo; $I_V > 0$, coral). Underlying panel data:
-`paper/source_data/SourceData_Fig2.xlsx`.
+### Figure 2 — Candidate selection and sensitivity
+(a) Within-screen BY and BH counts at 0.05. (b) Single-record empirical null rejection with 95% Wilson intervals over 2,000 Monte Carlo draws. Vertical lines mark nominal rates. (c) Counts for the common 130 Norman pairs. Each resampling method contributes its first formal draw. (d) Norman variance interactions against standardised mean interactions. The shaded band denotes absolute mean interactions up to 0.20. BY records are overlaid on the BH set.
 
-**Fig. 3. Shared estimation error and sampling precision shape apparent buffering.** Records are
-first stratified by the signs of both single-perturbation contrasts into narrower
-($\widehat{S}_A < 0, \widehat{S}_B < 0$) and wider ($\widehat{S}_A > 0, \widehat{S}_B > 0$) strata
-(excluding mixed pairs); the buffering fraction within each stratum is then the proportion of
-records with opposing interaction sign ($\widehat{I}_V > 0$ in narrower, $\widehat{I}_V < 0$ in
-wider). (a) Four-arm contrast coefficients in $S_A$, $S_B$ and $I_V$ (top) and elementwise products
-of coefficient vectors (bottom); shared arms carry $-1$ products whereas $AB$ enters only $I_V$.
-(b) Buffering fraction under the arm-level variance-constrained conditional null (half-eye density
-and 95% empirical quantile bar across 2,000 resamples, re-stratified per replicate; black diamond,
-observed; dashed line, 87.5% theoretical reference under zero true single-arm and interaction
-effects with independent, zero-mean, equal-variance Gaussian log-variance estimation errors).
-(c) Paired sample splitting across 100 arm-level half-splits: single-arm contrasts and strata stay
-fixed in $h_A$, while all four arms of $I_V$ use either $h_A$ (shared, ink) or $h_B$ (separate,
-teal); $\Delta$ gives per-split paired median differences. (d) Paired $2 \times 2$ downsampling in
-Norman under the coupled estimator (100 replicates; 138-cell cap, at most 69 cells per half): left,
-buffering fractions across full versus capped non-control arms with $\mathrm{NT}$ full (solid) or
-capped (dashed); right, per-replicate paired changes relative to Full and the second-order
-$2 \times 2$ capping interaction
-$\gamma = F_{\mathrm{all}} - F_{\mathrm{NT}} - F_{\mathrm{non\text{-}control}} + F_{\mathrm{full}}$
-(medians and 2.5–97.5% empirical quantile intervals). Underlying panel data:
-`paper/source_data/SourceData_Fig3.xlsx`.
+### Figure 3 — Apparent buffering under shared estimation
+(a) Signed coefficients for the two single shifts and the interaction. (b) Observed fractions (diamonds) with medians and central 95% ranges from 2,000 conditional-null draws per screen. For the Norman wider stratum the plotted distribution includes 1,998 draws within the axis limits; numerical summaries include all 2,000. (c) Within-split change in fraction using separate cells for interaction estimation. Negative values denote a decrease. (d) Within-repeat difference in the factorial capping interaction, shared minus separate. Points and bars in c and d are medians and central 95% ranges over 100 random operations. Narrow and wide denote the two same-direction strata.
 
-**Fig. 4. Reuse-based cell allocation and empirical resampling.** Datasets are encoded consistently
-across panels by colour and shape (circles, Norman CRISPRa; triangles, Replogle CRISPRi). (a) Arm
-reuse multiplicity $r_a$ versus rank on a log scale, highlighting $\mathrm{NT}$ ($r_{\mathrm{NT}} = 131$
-in Norman, 36 in Replogle); under equal weights, continuous allocation scales as $\sqrt{r_a}$.
-(b) RMSE ratio ($\mathrm{RMSE}(\text{strategy})/\mathrm{RMSE}(\text{reuse})$; $y = 1.0$, dashed;
-lower is more precise) versus realised weight heterogeneity $D = \mathrm{CV}_p^2(\sqrt{w})$: naive
-fixed plug-in weights (coral; solid Norman, dashed Replogle), simulated oracle points, analytic
-first-order curve $1/\sqrt{1 + D}$ (black) and real-network first-order positions (filled diamonds).
-(c) Two-stage 20% pilot simulation under very-high heterogeneity (20 replicates; means and
-2.5–97.5% intervals): RMSE ratio relative to reuse-based allocation for pooled plug-in, pooled
-shrinkage, reuse and separate plug-in strategies. (d) Empirical library resampling at fixed total
-budgets (60,000 cells in Norman, 20,000 in Replogle; 100 paired replicates; medians and 2.5–97.5%
-intervals): paired RMSE reduction (%) of reuse-based relative to observed allocation under
-finite-inventory R0, capacity-capped R1 and uncapped R2 sampling, with per-replicate win rates at
-right. Underlying panel data: `paper/source_data/SourceData_Fig4.xlsx`.
+### Figure 4 — Allocation and internal precision
+(a) Uncapped reuse allocation by contrast count. (b) R2 RMSE against the full empirical population for four strategies. (c) Paired reduction relative to abundance with replacement without caps (R2), with replacement under caps (R1) and without replacement under caps (R0). Points and bars in b and c show medians and central 95% ranges over 100 draws. (d) Mean paired pooled-to-reuse RMSE ratio with a 20% pilot in symmetric simulations, with one MCSE across 100 trials. Blue and green denote Norman and Replogle.
 
-## Supplementary material legends
+## Supplementary figures
 
-**Table S1. Analysis inventory.** Summary of the three public combinatorial single-cell screens
-analysed in this study (`paper/source_data/TableS1_inventory.xlsx` and `.tsv`): biological system,
-GEO accession, eligible perturbation pairs, total pair–program tests across the 50 MSigDB Hallmark
-gene sets, BH- and BY-significant discoveries, minimum BH-adjusted $q$-value, empirical
-false-positive rate at $\alpha = 0.05$ under the dataset-matched null, reuse-weighted arm-weight
-heterogeneity $\mathrm{CV}_p^2(\sqrt{w}) = \mathbb{E}_p(w) / \mathbb{E}_p^2(\sqrt{w}) - 1$
-with $p_a = \sqrt{r_a} / \sum_b \sqrt{r_b}$, and median per-replicate paired RMSE reductions under
-empirical resampling regimes R0 (without replacement, capacity-capped), R1 (with replacement,
-capacity-capped) and R2 (with replacement, uncapped) at fixed total budgets of 60,000 cells (Norman)
-and 20,000 cells (Replogle). Em-dashes (—) indicate analyses not applicable to Wessels.
+### Figure S1 — Technical partition sensitivity
+(a) Pooled and stratified BY counts. (b) Leave-one-partition estimates for pooled BY selections in Norman (blue) and Replogle (green). Each point represents one omitted partition and one record. Two Norman estimates below −1.60 lie outside the plotting range and are included in the summaries. (c) Fraction of Replogle cells in arms containing *FDPS* by GEM group. (d) Medians and central 95% ranges of within-split changes in buffering for partition-balanced splits, using 131 Norman, 36 Replogle and 89 Wessels pairs. Colours denote screens. Each of 100 splits keeps the classification fixed between estimators.
 
-**Fig. S1. Calibration across nulls, Wessels $q$-value distribution and Replogle *FDPS*-associated
-discoveries.** (a) Empirical false-positive rates with 95% Wilson score confidence intervals
-($M = 400$ null replicates, $B = 1,999$ resamples) for dataset-matched nulls (Norman, Replogle;
-blue) and parametric stress tests (Gaussian, Lognormal and $t$ with $\mathrm{df} = 6$; coral;
-balanced 200 cells/arm plotted upper, unbalanced Wessels-median 424/93/83/182 cells plotted lower)
-at $\alpha = 0.01$ (open) and $\alpha = 0.05$ (filled); dashed lines mark nominal $\alpha$.
-(b) Distribution of BH-adjusted $q$-values across all 7,100 Wessels pair–program records (dashed
-line, $q = 0.05$; minimum $q = 0.124$). (c) All 72 Replogle BH discoveries plotted by $I_V$ and
-partner guide/construct: 66 involve `sgFDPSb` (coral), 3 involve `sgFDPSa` (purple) and 3 are other
-pairs (grey); circles denote BH only and diamonds denote records also passing BY ($q_{\mathrm{BY}} \le 0.05$).
-Underlying panel data (including the 1:10 scaled Norman-like ratio stress test `norman_ratio_stress`):
-`paper/source_data/SourceData_FigS1.xlsx`; arm-level *FDPS* integrity summary:
-`docs/fdps_integrity_summary.md`.
+### Figure S2 — Sampling depth and variance
+(a,b) First multinomial and hypergeometric draws against the observed high-depth subset. Red points mark the 22 same-direction BY candidates across four conditions. Dashed diagonals indicate equality. (c) Each point is the median arm–program variance ratio, resampled divided by Subset, for one draw. Bars mark medians across 20 draws. The dashed line indicates no change. (d) Sign agreement with Original across 6,500 records per draw. Blue denotes sampling with replacement and green without replacement.
 
-**Fig. S2. Record-level effects of sequencing depth and cell selection in Norman.** (a) $I_V$ at
-matched depth (7,335 UMIs) versus full depth (high-depth Subset) across all 6,500 pair–program
-records (dashed identity line $y = x$; overall median paired change $+0.02$). (b) Within-record
-shifts $\Delta I_V = I_{V,\mathrm{matched}} - I_{V,\mathrm{subset}}$ stratified by the Subset
-$I_V$ sign ($I_{V,\mathrm{subset}} < 0$ and $I_{V,\mathrm{subset}} > 0$, distinct from the
-full-library Original condition), showing opposite-sign median shifts ($+0.076$ and $-0.045$;
-because $\Delta I_V$ shares $I_{V,\mathrm{subset}}$ with the stratifying sign, these shifts can
-include regression to the mean alongside depth-dependent variance compression). (c) Arm-level
-variance ratios between matched-depth and full-depth Subset cells by arm class ($\mathrm{NT}$;
-single arms $A, B$; double arms $AB$; dashed line marks equal variance $1.0$). Underlying panel
-data: `paper/source_data/SourceData_FigS2.xlsx`.
+### Figure S3 — Calibration and power
+(a) Marginal rejection at 5% for five imposed shifts, using 2,000 record draws per screen. (b) Mean null rejection fraction across fitted families against the nominal cutoff on log axes. The diagonal indicates equality. (c,d) Global-null probability of any selection and mixed-family mean false discovery proportion. Bars use 100 families per screen, whiskers show one MCSE and the dashed reference marks 5%. Each family used 199,999 resamples. (e) Parametric rejection rates and Wilson intervals for 400 trials using 1,999 resamples. Balanced arms have 200 cells each. Wessels and scaled Norman designs use 424/93/83/182 and 970/50/50/25 cells, respectively. The scaled design covers the two non-Gaussian laws only. (f) Mean sensitivity in mixed families with one MCSE.
+
+### Figure S4 — Scoring and mean responses
+(a) Norman BY and BH counts under default scoring, median library scaling and gene standardisation. (b) Retained genes for each of 50 programs per screen, with median markers. (c) Standardised mean interactions for the 144 Norman BH records within the dashed ±0.20 band, ordered by point estimate. Vertical segments show pointwise 95% cell bootstrap intervals. (d) Standardised single-arm mean differences for these records. Selection used the same cells.
+
+### Figure S5 — Apparent buffering in networks with known interactions
+Each point pools pair counts across 1,000 independent networks. Panels show (a) zero interaction, (b) true buffering and (c) true reinforcement among pairs with concordant single-arm directions. Coupled and decoupled estimates use the same first-half classification. The oracle replaces that classification with true directions and shares the decoupled interaction estimates. The dashed line marks the 50% probability of an opposing estimated sign under an independent, symmetric null. Table S4 gives network-level MCSEs and the additional all-zero benchmark.

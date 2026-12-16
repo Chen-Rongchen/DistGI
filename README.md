@@ -2,59 +2,59 @@
 
 [Changelog](CHANGELOG.md) · [License](LICENSE) · [Methods overview](docs/methods_overview.md) · [Data sources](docs/data_sources.md) · [FDPS integrity summary](docs/fdps_integrity_summary.md)
 
-DistGI is an analysis and experimental-design framework for four-arm variance (dispersion) interaction inference in combinatorial single-cell perturbation screens. In a four-arm design comprising a non-targeting control ($\mathrm{NT}$), two single perturbations ($A$, $B$) and their double perturbation ($AB$), DistGI evaluates the log-variance interaction contrast
+DistGI is an analysis and experimental-design framework for four-arm variance (dispersion) interaction inference in combinatorial single-cell perturbation screens. In a four-arm design comprising a non-targeting control ($\mathrm{NT}$), two single perturbations ($A$, $B$), and their double perturbation ($AB$), DistGI evaluates the log-variance interaction contrast
 
 $$I_V = \log s_{AB}^2 - \log s_A^2 - \log s_B^2 + \log s_{\mathrm{NT}}^2$$
 
-measuring departure from the multiplicative variance reference $V_{AB}^{(0)} = V_A V_B / V_{\mathrm{NT}}$, quantifies how shared experimental arms induce negative estimation covariance and apparent buffering between single-perturbation and interaction contrasts, and derives reuse-based optimal cell allocation ($n_a^* \propto \sqrt{r_a w_a}$) across combinatorial perturbation networks.
+measuring departure from the multiplicative variance reference $V_{AB}^{(0)} = V_A V_B / V_{\mathrm{NT}}$. The framework:
 
-This repository accompanies the manuscript *"Shared perturbation structure shapes dispersion-interaction inference in single-cell combinatorial screens"* and provides the analysis scripts, frozen summary tables, per-panel Source Data workbooks, and R figure-generation pipeline needed to reproduce all main and supplementary figures (Figures 1–4, Figures S1–S2, and Table S1).
+1. **Quantifies reference and measurement boundaries** across three public screens (15,450 pair–program records), including control-versus-multiplicative sign reversals, technical-partition stratification, guide concentration, repeated UMI downsampling, alternative normalisations/scorings, and complete-family null calibration at production resolution ($B = 199,999$).
+2. **Diagnoses shared-arm estimation dependence** arising from the local cross-covariance $H\Sigma C^\top$ via paired coupled-versus-decoupled arm-level sample splitting, validated against known-ground-truth 56-arm simulated networks (1,000 independent replicates).
+3. **Derives reuse-based cell allocation** from the network contrast covariance trace $L(n) = P^{-1}\sum_{p=1}^P \operatorname{tr}(C_{\mathrm{net}}\Sigma_p C_{\mathrm{net}}^\top) \approx \sum_a r_a w_a / n_a$, yielding $n_a^* \propto \sqrt{r_a w_a}$ and the practical reuse baseline $n_a^{\mathrm{reuse}} \propto \sqrt{r_a}$, evaluated across empirical resampling regimes (R0–R2) and 100-replicate 20% pilot simulations.
+
+This repository (`v2.0.0`) accompanies *"Shared perturbation structure shapes dispersion-interaction inference in single-cell combinatorial screens"* and provides all analysis scripts, frozen summary tables (`results/tables_v2/` and `results/tables/`), supplementary workbooks (`paper/source_data/Tables_S1-S4.xlsx`), and the pure-R figure pipeline reproducing Figures 1–4 and Supplementary Figures S1–S5.
 
 ## Quick start
 
-Install [Pixi](https://pixi.sh/) on Linux x86-64, then reproduce the verification checks and publication figures from the checked-in frozen summary tables:
+Install [Pixi](https://pixi.sh/) on Linux x86-64, then run reproducibility checks and regenerate all nine figures from the checked-in frozen tables:
 
 ```bash
 git clone https://github.com/Chen-Rongchen/DistGI.git
 cd DistGI
 pixi install
 pixi run verify
-pixi run plot-paper
+pixi run -e figures plot-paper
+pixi run verify-figures
 ```
 
-- `pixi run verify` checks frozen summary tables, Source Data workbooks (`SourceData_Fig1–4.xlsx`, `SourceData_FigS1–S2.xlsx`), Supplementary Table S1, and key manuscript numerical summaries.
-- `pixi run plot-paper` redraws Figures 1–4, Figures S1–S2, Table S1, and all six Source Data workbooks directly from `results/tables/` and `paper/figures/data_cache/`. See [paper/figures/README.md](paper/figures/README.md) for font and PDF verification details.
+- `pixi run verify` verifies all frozen `v2.0.0` summary tables, `Tables_S1-S4.xlsx`, and core constrained-bootstrap routines.
+- `pixi run -e figures plot-paper` redraws Main Figures 1–4 and Supplementary Figures S1–S5 directly from `results/tables_v2/`, `results/tables/`, and `paper/figures/data_cache/`. See [paper/figures/README.md](paper/figures/README.md) for font and PDF verification details.
+- `pixi run verify-figures` checks rendered PDF dimensions (180 mm width), Arial font embedding, and Cairo `Tm × Tf` text sizes across all nine PDFs.
 
 ## Repository layout
 
 | Path | Contents |
 | --- | --- |
 | `scripts/` | Core variance-constrained resampling (`calib_core.py`), fixed-budget replay (`replay_core.py`), screen preparation (`build_*.py`), and reproducibility verification (`verify_reproducibility.py`) |
-| `scripts/analysis/` | Scripts for Studies 1–5: calibration, Norman depth sensitivity, shared-error conditional null, paired sample splitting, $2 \times 2$ downsampling, effective weights, heterogeneous-kurtosis simulation, two-stage pilots, and empirical library resampling |
+| `scripts/analysis/` | Complete `v2.0.0` analysis suite (`revision*.py`) covering partition stratification, depth resampling, marginal/complete-family calibration, paired splitting, candidate split stability, ground-truth simulations, paired R0–R2 replay, and 20% pilot benchmarks |
 | `scripts/simulation/` | Synthetic four-arm generators with controlled arm-level kurtosis heterogeneity |
-| `results/tables/` | Frozen summary tables required to reproduce all manuscript figures and checks |
-| `paper/figures/` | R (`ggplot2` + `plotgardener`) figure scripts, plotting caches, figure legends, and PDF typography verifier |
-| `paper/source_data/` | Per-panel Source Data workbooks (`SourceData_Fig1–4.xlsx`, `SourceData_FigS1–S2.xlsx`) and `TableS1_inventory.{xlsx,tsv}` |
+| `results/tables_v2/` | Canonical `v2.0.0` frozen summary tables (47 TSV files) |
+| `results/tables/` | Shared frozen inputs read across pipelines (e.g., conditional-null draws, parametric calibration stress tests, effective-weight diagnostics) |
+| `paper/figures/` | Pure-R (`ggplot2` + `plotgardener`) figure scripts (`fig1_main.R`, `v2_render_main.R`, `v2_render_supp.R`), plotting caches, [CAPTIONS.md](paper/figures/CAPTIONS.md), and PDF verifier |
+| `paper/source_data/` | Machine-readable supplementary tables (`Tables_S1-S4.xlsx`, `TableS1–S4*.tsv`), `SourceData_Fig1.xlsx`, and `INDEX.tsv` |
 | `docs/` | [Methods overview](docs/methods_overview.md), [public screen data sources](docs/data_sources.md), and [Replogle *FDPS* integrity summary](docs/fdps_integrity_summary.md) |
 
-## Reproducing full analyses from raw screens
+## Primary public screens
 
-All analyses derive from three publicly available combinatorial single-cell screens (see [docs/data_sources.md](docs/data_sources.md)):
+All empirical analyses derive from three publicly available combinatorial single-cell screens (see [docs/data_sources.md](docs/data_sources.md)):
 
-| Screen | System | GEO Accession | Eligible pairs | Tests (50 Hallmark programs) |
-| --- | --- | --- | ---: | ---: |
-| Norman et al. (2019) | CRISPRa, K562 | `GSE133344` | 131 | 6,550 |
-| Wessels et al. (2023) | Cas13d, THP-1 | `GSE213957` | 142 | 7,100 |
-| Replogle et al. (2020) | CRISPRi, K562 | `GSE146194` | 36 | 1,800 |
+| Screen | System | GEO Accession | Technical partitions | Eligible pairs | Tests (50 Hallmark programs) |
+| --- | --- | --- | ---: | ---: | ---: |
+| Norman et al. (2019) | CRISPRa, K562 | `GSE133344` | 8 GEM groups | 131 | 6,550 |
+| Replogle et al. (2020) | CRISPRi, K562 | `GSE146194` | 6 GEM groups | 36 | 1,800 |
+| Wessels et al. (2023) | Cas13d, THP-1 | `GSE213957` | 4 lanes | 142 | 7,100 |
 
-Raw single-cell count matrices and processed `.h5ad` files (~12 GB) are excluded from Git tracking; see [docs/data_sources.md](docs/data_sources.md) for download instructions and preprocessing commands (`scripts/build_*.py` and `scripts/build_programs.py`).
-
-## Reproduce results
-
-- `pixi run test` runs core numerical equivalence and unit checks.
-- `pixi run verify` validates all frozen tables, Source Data workbooks, and manuscript metrics.
-- `pixi run plot-paper` regenerates Figures 1–4, Figures S1–S2, and Table S1 from frozen tables.
-- `pixi run verify-figures` checks rendered PDF dimensions (180 mm width), Arial font embedding, and Cairo `Tm × Tf` text sizes.
+Raw single-cell count matrices and processed `.h5ad` files (~12 GB) are excluded from Git tracking; see [docs/data_sources.md](docs/data_sources.md) for download instructions and preprocessing commands.
 
 ## Citation
 

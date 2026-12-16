@@ -16,6 +16,9 @@ FIGURES = [
     ("final/fig4.pdf", "Fig. 4"),
     ("supplementary/figS1.pdf", "Fig. S1"),
     ("supplementary/figS2.pdf", "Fig. S2"),
+    ("supplementary/figS3.pdf", "Fig. S3"),
+    ("supplementary/figS4.pdf", "Fig. S4"),
+    ("supplementary/figS5.pdf", "Fig. S5"),
 ]
 ALLOWED_FONTS = {"ArialMT", "Arial-BoldMT", "Arial-ItalicMT", "Arial-BoldItalicMT"}
 
