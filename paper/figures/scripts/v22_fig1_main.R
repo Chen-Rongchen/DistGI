@@ -150,7 +150,7 @@ draw_fig1 <- function() {
   g_txt("Arm", 80.0, 58.4, size = 8.0, col = DISTGI$ink)
   g_math(89.8, 58.4, list(t_it("r"), t_sub("a", TRUE)), sz = 8.6, col = DISTGI$ink, align = "center")
   g_txt("Equal (%)",        95.0, 58.4, size = 8.0, col = DISTGI$ink)
-  g_txt("Reuse (%)",       119.5, 58.4, size = 8.0, col = DISTGI$ink)
+  g_txt("Reuse (%)", 119.5, 58.4, size = 8.0, col = DISTGI$ink)
 
   arms <- c("NT", "A", "B", "C", "AB", "AC")
   rs   <- c(2, 2, 1, 1, 1, 1)

@@ -9,7 +9,7 @@ dir.create(OUT_MAIN, showWarnings = FALSE, recursive = TRUE)
 ## FIGURE 2 | Shared observations can inflate apparent buffering
 ## ============================================================================
 draw_fig2 <- function() {
-  H <- 122
+  H <- 118
   PAGE$H <- H
 
   ## --- Panel a: coefficient matrix (ggplot) ---------------------------------
@@ -86,7 +86,7 @@ draw_fig2 <- function() {
       stratum = factor(paste0(tools::toTitleCase(dataset), "\n", ifelse(stat == "narrow_frac", "narrow", "wide")),
                        levels = lev_order),
       screen = tools::toTitleCase(dataset),
-      y_num = as.numeric(stratum)
+      y_num = as.numeric(stratum) + ifelse(dataset == "norman", 0.15, -0.15)
     )
   dc <- dif %>%
     filter(analysis == "split") %>%
@@ -94,8 +94,9 @@ draw_fig2 <- function() {
       stratum = factor(paste0(tools::toTitleCase(dataset), "\n", ifelse(stat == "narrow_frac", "narrow", "wide")),
                        levels = lev_order),
       screen = tools::toTitleCase(dataset),
-      y_num = as.numeric(stratum),
-      lbl = fmt_minus(sprintf("%+.3f", median))
+      y_num = as.numeric(stratum) + ifelse(dataset == "norman", 0.15, -0.15),
+      lbl = fmt_minus(sprintf("%+.3f", median)),
+      lbl_x = ifelse(median > -0.15, median - 0.075, median)
     )
   pc <- ggplot() +
     geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.35, colour = DISTGI$gray) +
@@ -105,13 +106,12 @@ draw_fig2 <- function() {
     geom_segment(data = dc, aes(x = lo, xend = hi, y = y_num, yend = y_num, colour = screen),
                  linewidth = 0.95, lineend = "round") +
     geom_point(data = dc, aes(median, y_num, fill = screen), shape = 21, colour = "white", size = 2.45, stroke = 0.6) +
-    geom_text(data = dc, aes(median, y_num, label = lbl), vjust = -0.88, size = fs(8.0), colour = DISTGI$ink) +
+    geom_text(data = dc, aes(lbl_x, y_num, label = lbl), vjust = -1.05, size = fs(8.0), colour = DISTGI$ink) +
     scale_colour_manual(values = DS_COLS) +
     scale_fill_manual(values = DS_COLS, guide = "none") +
     guides(colour = guide_legend(override.aes = list(size = 2.2, alpha = 1))) +
     scale_x_continuous(limits = c(-0.54, 0.06), breaks = c(-0.4, -0.2, 0.0), labels = lbl_minus) +
-    scale_y_continuous(breaks = 1:4, labels = levels(dc$stratum), limits = c(0.45, 4.78)) +
-    coord_cartesian(clip = "off") +
+    scale_y_continuous(breaks = 1:4, labels = levels(dc$stratum), limits = c(0.42, 4.88)) +
     labs(x = "Split \u2212 shared", y = NULL) +
     theme_v22() +
     theme(panel.grid.major.y = element_blank(),
@@ -196,15 +196,15 @@ draw_fig2 <- function() {
     g_bracket(80.0, 110.0, 44.2, depth = 1.5, col = DISTGI$gray, lwd = 0.7)
     g_bracket(132.0, 162.0, 44.2, depth = 1.5, col = DISTGI$gray, lwd = 0.7)
     g_txt("identical grouping in both rows", 95.0, 48.9, size = 8.0, col = DISTGI$gray, just = c("center", "center"))
-    g_txt("equal sample size in both rows", 147.0, 48.9, size = 8.0, col = DISTGI$gray, just = c("center", "center"))
+    g_txt("equal estimation n in both rows", 147.0, 48.9, size = 8.0, col = DISTGI$gray, just = c("center", "center"))
 
     ## Lower row: 2b, 2c, 2d
     pg_head("b", "Conditional null and observed",  7.5, top = 60.0)
-    pg_panel(pb,  2.0,  65.5, 57.5, 54.0)
-    pg_head("c", "Paired change after splitting", 65.5, top = 60.0)
-    pg_panel(pc, 60.5,  65.5, 57.5, 54.0)
-    pg_head("d", "Known-truth validation",        124.5, top = 60.0)
-    pg_panel(pd, 119.5,  65.5, 58.0, 54.0)
+    pg_panel(pb,  2.0,  65.5, 57.0, 50.0)
+    pg_head("c", "Paired change after splitting", 63.5, top = 60.0)
+    pg_panel(pc, 61.0,  65.5, 53.0, 50.0)
+    pg_head("d", "Known-truth validation",        121.0, top = 60.0)
+    pg_panel(pd, 117.5,  65.5, 60.0, 50.0)
   })
   cat("Fig. 2 (v2.2.0) OK\n")
 }
@@ -224,16 +224,15 @@ draw_fig3 <- function() {
   da <- alloc %>%
     filter(dataset %in% c("norman", "replogle")) %>%
     inner_join(ew, by = c("dataset", "arm")) %>%
-    mutate(screen = factor(ifelse(dataset == "norman", "Norman (60k)", "Replogle (20k)"),
-                           levels = c("Norman (60k)", "Replogle (20k)"))) %>%
+    mutate(screen = factor(tools::toTitleCase(dataset), levels = c("Norman", "Replogle"))) %>%
     arrange(screen, r)
   pa <- ggplot(da, aes(r, allocated, colour = screen, shape = screen)) +
     geom_line(linewidth = 0.65) +
     geom_point(size = 1.9, stroke = 0.3) +
-    annotate("text", x = 125, y = 222, label = "First-order efficiency vs oracle\n99.55% / 98.92%",
+    annotate("text", x = 125, y = 222, label = "RMSE efficiency vs oracle\n99.55% / 98.92%",
              hjust = 1, vjust = 0, size = fs(8.0), colour = DISTGI$ink, lineheight = 1.1) +
-    scale_colour_manual(values = c("Norman (60k)" = DISTGI$norman, "Replogle (20k)" = DISTGI$replogle)) +
-    scale_shape_manual(values = c("Norman (60k)" = 16, "Replogle (20k)" = 17)) +
+    scale_colour_manual(values = DS_COLS[c("Norman", "Replogle")]) +
+    scale_shape_manual(values = c(Norman = 16, Replogle = 17)) +
     scale_x_log10(breaks = c(1, 10, 100), labels = c("1", "10", "100")) +
     scale_y_log10(breaks = c(200, 500, 1000, 2000), labels = c("200", "500", "1,000", "2,000")) +
     labs(x = "Contrasts per arm", y = "Allocated cells") +

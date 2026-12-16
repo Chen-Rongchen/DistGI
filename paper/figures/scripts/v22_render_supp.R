@@ -256,9 +256,9 @@ draw_figS3 <- function() {
     annotate("rect", xmin = -0.20, xmax = 0.20, ymin = -Inf, ymax = Inf, fill = DISTGI$accent_lt, alpha = 0.55) +
     geom_hline(yintercept = 0, linewidth = 0.3, colour = DISTGI$gray) +
     geom_point(aes(size = cat, alpha = cat), stroke = 0) +
-    scale_colour_manual(values = c("Other" = "#C9D4DE", "BH only" = DISTGI$replogle, "BY" = DISTGI$norman)) +
-    scale_size_manual(values = c("Other" = 0.75, "BH only" = 1.15, "BY" = 1.25), guide = "none") +
-    scale_alpha_manual(values = c("Other" = 0.50, "BH only" = 0.85, "BY" = 0.92), guide = "none") +
+    scale_colour_manual(values = c(Other = "#C9D4DE", "BH only" = DISTGI$replogle, BY = DISTGI$norman)) +
+    scale_size_manual(values = c(Other = 0.75, "BH only" = 1.15, BY = 1.25), guide = "none") +
+    scale_alpha_manual(values = c(Other = 0.50, "BH only" = 0.85, BY = 0.92), guide = "none") +
     scale_x_continuous(breaks = c(-1, 0, 1, 2), labels = lbl_minus) +
     scale_y_continuous(breaks = c(-1.5, -1, -0.5, 0, 0.5, 1), labels = lbl_minus) +
     coord_cartesian(xlim = c(-1.6, 2.4), ylim = c(-1.65, 1.15)) +
