@@ -69,6 +69,7 @@ def main():
     assert not pd.isna(arm).any()
 
     A.obs["arm_id"] = pd.Categorical(arm)
+    A.obs["gemgroup"] = meta.gemgroup.to_numpy()
     A.obs["kind"] = pd.Categorical(np.where(is_nt, "NT",
                             np.where(is_d, "double", "single")))
     print(A.obs.kind.value_counts().to_string())

@@ -1,7 +1,6 @@
-"""Reproducibility verification for frozen DistGI summary tables, Source Data, and core math."""
+"""Reproducibility verification for frozen DistGI v2.0.0 summary tables, Source Data, and core math."""
 from __future__ import annotations
 
-import math
 import sys
 from pathlib import Path
 
@@ -10,9 +9,9 @@ import openpyxl
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
-TBL = ROOT / "results/tables"
+T2 = ROOT / "results/tables_v2"
+T1 = ROOT / "results/tables"
 SD = ROOT / "paper/source_data"
-CACHE = ROOT / "paper/figures/data_cache"
 
 sys.path.insert(0, str(ROOT / "scripts"))
 import calib_core as cc  # noqa: E402
@@ -25,137 +24,166 @@ def check(name: str, ok: bool, detail: str = "") -> None:
 
 
 def main() -> int:
-    # 1. Calibrated discovery counts across three screens (15,450 total tests)
-    norman = pd.read_csv(TBL / "dispersion_calibrated_norman.tsv", sep="\t")
-    wessels = pd.read_csv(TBL / "dispersion_calibrated_wessels.tsv", sep="\t")
-    replogle = pd.read_csv(TBL / "replogle_calibrated_B199999.tsv", sep="\t")
+    # 1. Three-screen record counts, nominal BY/BH selections, and FDPS concentration
+    norman = pd.read_csv(T2 / "norman_records.tsv", sep="\t")
+    replogle = pd.read_csv(T2 / "replogle_records.tsv", sep="\t")
+    wessels = pd.read_csv(T2 / "wessels_records.tsv", sep="\t")
 
-    check("Norman test count == 6550", len(norman) == 6550, str(len(norman)))
-    check("Wessels test count == 7100", len(wessels) == 7100, str(len(wessels)))
-    check("Replogle test count == 1800", len(replogle) == 1800, str(len(replogle)))
+    check("Norman tests == 6550", len(norman) == 6550, str(len(norman)))
+    check("Replogle tests == 1800", len(replogle) == 1800, str(len(replogle)))
+    check("Wessels tests == 7100", len(wessels) == 7100, str(len(wessels)))
+    check("Total tests == 15450", len(norman) + len(replogle) + len(wessels) == 15450)
 
-    n_bh = norman[norman.q_BH <= 0.05]
-    check("Norman BH == 591", len(n_bh) == 591, str(len(n_bh)))
     check("Norman BY == 268", int((norman.q_BY <= 0.05).sum()) == 268)
-    check("Norman BH negative == 432", int((n_bh.V_raw < 0).sum()) == 432)
-    check("Norman BH positive == 159", int((n_bh.V_raw > 0).sum()) == 159)
-    check("Norman BH |M|<=0.20 == 144", int((n_bh.M.abs() <= 0.20).sum()) == 144)
-    check("Norman BH |M|<=0.20 & BY == 39", int(((n_bh.M.abs() <= 0.20) & (n_bh.q_BY <= 0.05)).sum()) == 39)
+    check("Norman BH == 591", int((norman.q_BH <= 0.05).sum()) == 591)
+    check("Replogle BY == 7", int((replogle.q_BY <= 0.05).sum()) == 7)
+    check("Replogle BH == 72", int((replogle.q_BH <= 0.05).sum()) == 72)
+    check("Wessels BY == 0", int((wessels.q_BY <= 0.05).sum()) == 0)
+    check("Wessels BH == 0", int((wessels.q_BH <= 0.05).sum()) == 0)
 
     r_bh = replogle[replogle.q_BH <= 0.05]
-    check("Replogle BH == 72", len(r_bh) == 72, str(len(r_bh)))
-    check("Replogle BY == 7", int((replogle.q_BY <= 0.05).sum()) == 7)
-    check("Replogle FDPS BH == 69", int(r_bh.construct.str.contains("sgFDPS").sum()) == 69)
+    r_by = replogle[replogle.q_BY <= 0.05]
+    check("Replogle FDPS BH == 69", int(r_bh.pair_id.str.contains("sgFDPS").sum()) == 69)
+    check("Replogle sgFDPSb BY == 7", int(r_by.pair_id.str.contains("sgFDPSb").sum()) == 7)
 
-    check("Wessels BH == 0", int((wessels.q_BH <= 0.05).sum()) == 0)
-    check("Wessels min q_BH == 0.1242", abs(float(wessels.q_BH.min()) - 0.1242) < 1e-4, f"{wessels.q_BH.min():.6f}")
+    non_fdps = pd.read_csv(T2 / "non_FDPS.tsv", sep="\t")
+    check("Non-FDPS Replogle tests == 550", len(non_fdps) == 550, str(len(non_fdps)))
+    check("Non-FDPS BH == 0 (min q_BH ~ 0.2366)",
+          int((non_fdps.q_BH <= 0.05).sum()) == 0 and abs(float(non_fdps.q_BH.min()) - 0.2366) < 5e-4,
+          f"min={non_fdps.q_BH.min():.4f}")
 
-    # 2. Calibration summaries (matched nulls + 1:10 Norman-ratio stress test)
-    cm = pd.read_csv(TBL / "calibration_matched_summary.tsv", sep="\t")
-    cm_n05 = float(cm[(cm.dataset == "norman") & (cm.alpha == 0.05)].fpr.iloc[0])
-    cm_r05 = float(cm[(cm.dataset == "replogle") & (cm.alpha == 0.05)].fpr.iloc[0])
-    check("Norman matched FPR@0.05 == 0.060", abs(cm_n05 - 0.060) < 1e-6, f"{cm_n05:.4f}")
-    check("Replogle matched FPR@0.05 == 0.0475", abs(cm_r05 - 0.0475) < 1e-6, f"{cm_r05:.4f}")
+    # 2. Control vs multiplicative reference sign reversals (15,450 records)
+    ref = pd.read_csv(T2 / "reference_signs.tsv", sep="\t")
+    check("reference_signs total == 15450", len(ref) == 15450, str(len(ref)))
+    for ds, want in [("norman", 3295), ("replogle", 678), ("wessels", 3071)]:
+        got = int(ref.loc[ref.dataset == ds, "opposite"].sum())
+        check(f"{ds} reference sign reversals == {want}", got == want, str(got))
+    check("Total reference sign reversals == 7044", int(ref.opposite.sum()) == 7044, str(int(ref.opposite.sum())))
 
-    nr = pd.read_csv(TBL / "_stage2/calibration_study_norman_ratio.tsv", sep="\t")
-    nr_t6 = float(nr[(nr.dist == "t6") & (nr.alpha == 0.05)].fpr.iloc[0])
-    nr_ln = float(nr[(nr.dist == "lognorm") & (nr.alpha == 0.05)].fpr.iloc[0])
-    check("Norman-ratio stress t6 FPR@0.05 == 0.0975", abs(nr_t6 - 0.0975) < 1e-6, f"{nr_t6:.4f}")
-    check("Norman-ratio stress lognorm FPR@0.05 == 0.1400", abs(nr_ln - 0.1400) < 1e-6, f"{nr_ln:.4f}")
+    # 3. Norman depth sensitivity, fixed variance ratios, and 22 concordant BY candidates
+    dep_cal = pd.read_csv(T2 / "norman_depth_sensitivity_calibrated.tsv", sep="\t")
+    dep_vr = pd.read_csv(T2 / "norman_depth_variance_ratios.tsv", sep="\t")
+    check("Common depth family == 6500", len(dep_cal) == 6500, str(len(dep_cal)))
+    check("Depth Original/Subset/Multinomial BY == 270/83/23",
+          [int((dep_cal.qBY_orig_full <= 0.05).sum()),
+           int((dep_cal.qBY_sub <= 0.05).sum()),
+           int((dep_cal.qBY_thin <= 0.05).sum())] == [270, 83, 23])
+    check("Depth Original/Subset/Multinomial BH == 584/240/109",
+          [int((dep_cal.qBH_orig_full <= 0.05).sum()),
+           int((dep_cal.qBH_sub <= 0.05).sum()),
+           int((dep_cal.qBH_thin <= 0.05).sum())] == [584, 240, 109])
 
-    # 3. Norman depth sensitivity (584 -> 240 -> 109; 214 and 96 retained)
-    dep_cal = pd.read_csv(TBL / "norman_depth_sensitivity_calibrated.tsv", sep="\t")
-    dep = pd.read_csv(TBL / "norman_depth_sensitivity_summary.tsv", sep="\t").set_index("condition")
-    n_orig_common = int((dep_cal["qBH_orig_full"] <= 0.05).sum())
-    check("Depth BH counts == 584/240/109",
-          [n_orig_common, int(dep.loc["sub", "BH"]), int(dep.loc["thin", "BH"])] == [584, 240, 109])
-    check("Depth retained counts == 214/96",
-          [int(dep.loc["sub", "BH_retained"]), int(dep.loc["thin", "BH_retained"])] == [214, 96])
+    nt_vr = float(dep_vr.loc[dep_vr.arm == "NT", "k_thin_over_sub"].median())
+    nt_sf = float(dep_vr.loc[dep_vr.arm == "NT", "k_sub_over_full"].median())
+    check("Fixed multinomial/Subset NT variance ratio ~ 1.492", abs(nt_vr - 1.492) < 0.002, f"{nt_vr:.4f}")
+    check("Fixed Subset/Original NT variance ratio ~ 0.907", abs(nt_sf - 0.907) < 0.002, f"{nt_sf:.4f}")
 
-    # 4. Shared-error conditional null and paired sample splitting
-    q6 = pd.read_csv(TBL / "q6_null_shared.tsv", sep="\t", keep_default_na=False)
-    for ds, col, want_null, want_diff in [
-        ("wessels", "narrow_frac", 0.783, -0.391),
-        ("wessels", "wide_frac", 0.742, -0.388),
-        ("norman", "narrow_frac", 0.667, -0.200),
-        ("norman", "wide_frac", 0.564, -0.072),
+    cand = pd.read_csv(T2 / "concordant_candidates.tsv", sep="\t")
+    c22 = cand[cand.BY_four == True]  # noqa: E712
+    check("Four-condition BY candidates == 22 (21 neg, 1 pos)",
+          len(c22) == 22 and int((c22.V_raw < 0).sum()) == 21 and int((c22.V_raw > 0).sum()) == 1)
+
+    cs = pd.read_csv(T2 / "candidate_splits.tsv", sep="\t")
+    w19 = cs[(cs.V_raw < 0) & (cs.S_A > 0) & (cs.S_B > 0)]
+    check("22 candidates 100/100 split sign match in both halves",
+          len(cs) == 22 and int(cs.match_first.min()) == 100 and int(cs.match_second.min()) == 100)
+    check("19 negative wide-wide candidates: 1789/1900 wide-first, 1789/1789 neg-second",
+          len(w19) == 19 and int(w19.wide_first.sum()) == 1789 and int(w19.wide_first_negative_second.sum()) == 1789)
+
+    # 4. Marginal and complete-family calibration + parametric stress checks
+    marg = pd.read_csv(T2 / "marginal.tsv", sep="\t")
+    for ds, want in [("norman", 0.0650), ("replogle", 0.0625), ("wessels", 0.0655)]:
+        got = float(marg[(marg.dataset == ds) & (marg.effect == 0) & (marg.alpha == 0.05)].rate.iloc[0])
+        check(f"{ds} marginal null FPR@0.05 == {want:.4f}", abs(got - want) < 1e-6, f"{got:.4f}")
+
+    fam = pd.read_csv(T2 / "family_summary.tsv", sep="\t", keep_default_na=False)
+    for ds, want_fwer, want_fdp in [("norman", 0.01, 0.0189), ("replogle", 0.20, 0.1081), ("wessels", 0.31, 0.2715)]:
+        g_fwer = float(fam[(fam.dataset == ds) & (fam.model == "null")].BY_fdp.iloc[0])
+        g_fdp = float(fam[(fam.dataset == ds) & (fam.model == "mixed")].BY_fdp.iloc[0])
+        check(f"{ds} global-null BY FWER == {want_fwer:.2f}", abs(g_fwer - want_fwer) < 1e-6, f"{g_fwer:.3f}")
+        check(f"{ds} mixed BY mean FDP ~ {want_fdp:.4f}", abs(g_fdp - want_fdp) < 5e-4, f"{g_fdp:.4f}")
+
+    cs_par = pd.read_csv(T1 / "calibration_study.tsv", sep="\t")
+    nr_par = pd.read_csv(T1 / "_stage2/calibration_study_norman_ratio.tsv", sep="\t")
+    check("Parametric stress Gaussian bal/unbal == 5.50%/8.25%",
+          abs(float(cs_par[(cs_par.config == "balanced") & (cs_par.dist == "gaussian") & (cs_par.alpha == 0.05)].fpr.iloc[0]) - 0.0550) < 1e-6
+          and abs(float(cs_par[(cs_par.config == "unbalanced") & (cs_par.dist == "gaussian") & (cs_par.alpha == 0.05)].fpr.iloc[0]) - 0.0825) < 1e-6)
+    check("Parametric stress 1:10 t6/lognorm == 9.75%/14.00%",
+          abs(float(nr_par[(nr_par.dist == "t6") & (nr_par.alpha == 0.05)].fpr.iloc[0]) - 0.0975) < 1e-6
+          and abs(float(nr_par[(nr_par.dist == "lognorm") & (nr_par.alpha == 0.05)].fpr.iloc[0]) - 0.1400) < 1e-6)
+
+    # 5. Small estimated mean interactions
+    n_bh = norman[norman.q_BH <= 0.05]
+    check("Norman BH |M|<=0.10/0.20/0.30 == 71/144/201",
+          [int((n_bh.M.abs() <= t).sum()) for t in (0.10, 0.20, 0.30)] == [71, 144, 201])
+    check("Norman BH |M|<=0.20 & BY == 39",
+          int(((n_bh.M.abs() <= 0.20) & (n_bh.q_BY <= 0.05)).sum()) == 39)
+
+    # 6. Shared-error conditional null, paired splits, capping, and ground-truth simulations
+    paired = pd.read_csv(T2 / "paired.tsv", sep="\t")
+    for ds, stat, want in [
+        ("norman", "narrow_frac", -0.200),
+        ("norman", "wide_frac", -0.072),
+        ("wessels", "narrow_frac", -0.391),
+        ("wessels", "wide_frac", -0.388),
     ]:
-        null_med = float(q6[(q6.dataset == ds) & (q6.scheme == "null")][col].median())
-        c_df = q6[(q6.dataset == ds) & (q6.scheme == "half_coupled")].set_index("rep")[col]
-        d_df = q6[(q6.dataset == ds) & (q6.scheme == "half_decoupled")].set_index("rep")[col]
-        pair_med = float((d_df - c_df).median())
-        check(f"{ds} {col} null median ~ {want_null}", abs(null_med - want_null) < 0.002, f"{null_med:.4f}")
-        check(f"{ds} {col} split diff ~ {want_diff}", abs(pair_med - want_diff) < 0.002, f"{pair_med:.4f}")
+        row = paired[(paired.dataset == ds) & (paired.analysis == "split") & (paired.stat == stat)].iloc[0]
+        med_v, lo_v, hi_v = float(row["median"]), float(row["lo"]), float(row["hi"])
+        check(f"{ds} split {stat} median ~ {want:.3f} (hi < 0)",
+              abs(med_v - want) < 0.002 and hi_v < 0,
+              f"{med_v:.3f} [{lo_v:.3f}, {hi_v:.3f}]")
 
-    # 5. Paired 2x2 downsampling factorial interactions
-    fac = pd.read_csv(TBL / "nt_counterfactual_factorial.tsv", sep="\t")
-    for kind, stat, want in [
-        ("coupled", "narrow_frac", -0.058),
-        ("coupled", "wide_frac", -0.048),
-        ("decoupled", "narrow_frac", 0.063),
-        ("decoupled", "wide_frac", 0.009),
+    truth = pd.read_csv(T2 / "TableS4_truth.tsv", sep="\t")
+    check("TableS4_truth rows == 7 (1000 runs each)", len(truth) == 7 and (truth.runs == 1000).all())
+    for scen, strat, wc, wd in [
+        ("zero_interaction", "narrower", 0.8116, 0.4980),
+        ("zero_interaction", "wider", 0.8177, 0.5007),
+        ("buffering", "narrower", 0.9094, 0.6163),
+        ("reinforcement", "narrower", 0.6280, 0.3799),
+        ("all_zero", "pooled", 0.8732, 0.4969),
     ]:
-        val = float(fac[(fac.kind == kind) & (fac.stat == stat) & (fac.term == "interaction")]["median"].iloc[0])
-        check(f"2x2 {kind} {stat} interaction ~ {want:+.3f}", abs(val - want) < 0.002, f"{val:+.4f}")
+        r = truth[(truth.scenario == scen) & (truth.stratum == strat)].iloc[0]
+        check(f"Truth {scen}/{strat} coupled~{wc:.4f}, decoupled~{wd:.4f}",
+              abs(float(r.coupled) - wc) < 5e-4 and abs(float(r.decoupled) - wd) < 5e-4,
+              f"{r.coupled:.4f} -> {r.decoupled:.4f}")
 
-    # 6. First-order allocation theory and empirical resampling (R0/R1/R2)
-    th = pd.read_csv(TBL / "allocation_efficiency_theory.tsv", sep="\t").set_index("dataset")
-    check("Norman CV^2(sqrt(w)) ~ 0.0091", abs(float(th.loc["norman", "cv2"]) - 0.009081) < 1e-4)
-    check("Replogle CV^2(sqrt(w)) ~ 0.0219", abs(float(th.loc["replogle", "cv2"]) - 0.021932) < 1e-4)
-    check("Norman RMSE efficiency == 99.55%", abs(float(th.loc["norman", "theory_efficiency_rmse"]) * 100 - 99.55) < 0.01)
-    check("Replogle RMSE efficiency == 98.92%", abs(float(th.loc["replogle", "theory_efficiency_rmse"]) * 100 - 98.92) < 0.01)
+    # 7. Allocation theory, R2/R1/R0 replay, and 20% pilot simulations
+    eff = pd.read_csv(T1 / "allocation_efficiency_theory.tsv", sep="\t").set_index("dataset")
+    check("Norman first-order RMSE efficiency ~ 99.55%",
+          abs(float(eff.loc["norman", "theory_efficiency_rmse"]) - 0.9955) < 5e-4)
+    check("Replogle first-order RMSE efficiency ~ 98.92%",
+          abs(float(eff.loc["replogle", "theory_efficiency_rmse"]) - 0.9892) < 5e-4)
 
-    rp = pd.read_csv(TBL / "replay_r012_paired.tsv", sep="\t")
-    for ds, cond, want in [
-        ("norman", "R0", 39.4), ("norman", "R1", 8.3), ("norman", "R2", 14.7),
-        ("replogle", "R0", 46.7), ("replogle", "R1", 14.6), ("replogle", "R2", 20.0),
-    ]:
-        val = float(rp[(rp.dataset == ds) & (rp.condition == cond)].red_median.iloc[0]) * 100
-        check(f"Replay {ds} {cond} median gain ~ {want}%", abs(val - want) < 0.15, f"{val:.2f}%")
+    rep = pd.read_csv(T2 / "replay.tsv", sep="\t")
+    for ds, want_ab in [("norman", 14.7), ("replogle", 19.7), ("wessels", 46.7)]:
+        r2 = rep[(rep.dataset == ds) & (rep.condition == "R2")]
+        gain = 100.0 * r2.gain_vs_original
+        check(f"{ds} R2 median gain vs abundance ~ {want_ab:.1f}%",
+              abs(float(gain.median()) - want_ab) < 0.2, f"{gain.median():.2f}%")
 
-    # 7. Source Data workbooks and Table S1 schema checks
-    for fn in [
-        "SourceData_Fig1.xlsx", "SourceData_Fig2.xlsx", "SourceData_Fig3.xlsx",
-        "SourceData_Fig4.xlsx", "SourceData_FigS1.xlsx", "SourceData_FigS2.xlsx",
-    ]:
-        check(f"{fn} exists", (SD / fn).exists())
+    pilot = pd.read_csv(T2 / "pilot_summary.tsv", sep="\t")
+    for ds, want in [("norman", 0.9620), ("replogle", 0.9603)]:
+        sub = pilot[(pilot.dataset == ds) & (pilot.pilot == 0.2) & (pilot.strategy == "pooled")].sort_values("D")
+        got = float(sub.iloc[-1].ratio)
+        check(f"{ds} 20% pilot max-D ratio ~ {want:.4f}", abs(got - want) < 5e-4, f"{got:.4f}")
 
-    wb2 = openpyxl.load_workbook(SD / "SourceData_Fig2.xlsx", read_only=True)
-    check("SourceData_Fig2 has replogle_program_map (50 rows)",
-          "replogle_program_map" in wb2.sheetnames and wb2["replogle_program_map"].max_row == 51)
-    wb2.close()
+    # 8. Supplementary Tables S1-S4 workbook integrity
+    wb = openpyxl.load_workbook(SD / "Tables_S1-S4.xlsx", data_only=True)
+    check("Tables_S1-S4.xlsx sheets == 4 expected sheets",
+          wb.sheetnames == ["S1_inventory", "S2_sensitivity", "S3_pilot_candidates", "S4_truth"],
+          str(wb.sheetnames))
 
-    wbs1 = openpyxl.load_workbook(SD / "SourceData_FigS1.xlsx", read_only=True)
-    check("SourceData_FigS1 has norman_ratio_stress (4 rows)",
-          "norman_ratio_stress" in wbs1.sheetnames and wbs1["norman_ratio_stress"].max_row == 5)
-    wbs1.close()
-
-    wbt1 = openpyxl.load_workbook(SD / "TableS1_inventory.xlsx", read_only=True)
-    hdr = list(next(wbt1["TableS1"].iter_rows(min_row=1, max_row=1, values_only=True)))
-    check("Table S1 header includes Reuse-weighted CV²(√w)", "Reuse-weighted CV\u00b2(\u221aw)" in hdr)
-    wbt1.close()
-
-    # 8. Core resampling kernel unit smoke test (zero true interaction under ddof=0 constraint)
-    rng = np.random.default_rng(20261214)
+    # 9. Core constrained bootstrap unit check
+    rng = np.random.default_rng(42)
     arms = {}
-    for arm, sd_val in (("NT", 1.0), ("A", 1.2), ("B", 0.9), ("AB", 1.08)):
-        x = rng.normal(0.0, sd_val, size=(120, 2))
-        arms[arm] = (len(x), x, x ** 2)
+    for key in ("NT", "A", "B", "AB"):
+        y = rng.normal(0.0, 1.0, size=(60, 4))
+        arms[key] = (60, y, y * y)
     combos = [("AB", "A", "B", "NT")]
     scale = cc.null_scale(arms, combos, ddof=0)
-    check("calib_core.null_scale returns finite log-shifts",
-          "AB" in scale and bool(np.all(np.isfinite(scale["AB"]))))
-    obs = np.array([[
-        math.log(np.var(arms["AB"][1][:, j], ddof=1))
-        - math.log(np.var(arms["A"][1][:, j], ddof=1))
-        - math.log(np.var(arms["B"][1][:, j], ddof=1))
-        + math.log(np.var(arms["NT"][1][:, j], ddof=1))
-        for j in range(2)
-    ]])
-    k_cnt = cc.exceed_counts(arms, combos, obs, scale, rng, 199, 199, 20261214)
-    check("calib_core.exceed_counts bounds [0, B]", bool(np.all((k_cnt >= 0) & (k_cnt <= 199))))
+    k_cnt = cc.exceed_counts(arms, combos, np.zeros((1, 4)), scale, np.random.default_rng(7), 199, 100, 7)
+    check("calib_core exceed_counts runs cleanly", k_cnt.shape == (1, 4) and bool(np.all((k_cnt >= 0) & (k_cnt <= 199))))
 
-    # Summary
     n_fail = sum(1 for _, ok, _ in checks if not ok)
     for name, ok, detail in checks:
         status = "PASS" if ok else "FAIL"

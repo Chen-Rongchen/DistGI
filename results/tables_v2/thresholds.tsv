@@ -1,0 +1,10 @@
+dataset	threshold	pairs	BH	BY
+norman	20	131	591	268
+norman	50	127	574	268
+norman	100	110	522	239
+replogle	20	36	72	7
+replogle	50	36	72	7
+replogle	100	35	72	7
+wessels	20	142	0	0
+wessels	50	58	0	0
+wessels	100	6	0	0

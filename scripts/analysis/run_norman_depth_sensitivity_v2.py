@@ -150,7 +150,7 @@ def main():
     tab["cells_kept"] = [int((tk == g).sum()) for g in tab["arm"]]
     tab["cells_full"] = [int((t == g).sum()) for g in tab["arm"]]
     tab["eligible_kept"] = tab["cells_kept"] >= MIN_ARM
-    tab.to_csv("results/tables/norman_depth_arm_retention.tsv", sep="\t", index=False)
+    tab.to_csv("results/tables_v2/norman_depth_arm_retention.tsv", sep="\t", index=False)
 
     P_full = score_raw(X, lib, unions, S)
     P_sub = score_raw(Xk, libk, unions, S)
@@ -185,18 +185,18 @@ def main():
         out[f"p_{tag}"] = r["p"].ravel()
         out[f"qBH_{tag}"] = r["q_bh"].ravel()
         out[f"qBY_{tag}"] = r["q_by"].ravel()
-    out.to_csv("results/tables/norman_depth_sensitivity_calibrated.tsv",
+    out.to_csv("results/tables_v2/norman_depth_sensitivity_calibrated.tsv",
                sep="\t", index=False)
 
     # Four-arm variance ratios (one row per arm-program, including NT)
     krows = []
     for key in r_sub["var"]:
-        ks = r_sub["var"][key] / np.maximum(r_thin["var"][key], 1e-300)
-        kf = r_full["var"][key] / np.maximum(r_sub["var"][key], 1e-300)
+        ks = r_thin["var"][key] / r_sub["var"][key]
+        kf = r_sub["var"][key] / r_full["var"][key]
         for j, nm in enumerate(names):
             krows.append(dict(arm=key, program=nm, k_thin_over_sub=float(ks[j]),
                               k_sub_over_full=float(kf[j])))
-    pd.DataFrame(krows).to_csv("results/tables/norman_depth_variance_ratios.tsv",
+    pd.DataFrame(krows).to_csv("results/tables_v2/norman_depth_variance_ratios.tsv",
                                sep="\t", index=False)
 
     # Summary
@@ -214,7 +214,7 @@ def main():
                          BY_retained=len(ob & stby),
                          BY_ret_frac=len(ob & stby) / max(len(ob), 1)))
     summ = pd.DataFrame(rows)
-    summ.to_csv("results/tables/norman_depth_sensitivity_summary.tsv", sep="\t", index=False)
+    summ.to_csv("results/tables_v2/norman_depth_sensitivity_summary.tsv", sep="\t", index=False)
     print(summ.round(3).to_string(index=False))
 
     # Direction-stratified and effect-magnitude threshold tables
@@ -233,7 +233,7 @@ def main():
             srows.append(dict(condition=tag, stratum=f"|V0|>={thr}", n=int(msk.sum()),
                               kept=int(np.sum(np.sign(v0[msk]) == np.sign(v1[msk]))),
                               frac=float(np.mean(np.sign(v0[msk]) == np.sign(v1[msk])))))
-    pd.DataFrame(srows).to_csv("results/tables/norman_depth_strata.tsv", sep="\t",
+    pd.DataFrame(srows).to_csv("results/tables_v2/norman_depth_strata.tsv", sep="\t",
                                index=False)
     print(pd.DataFrame(srows).round(3).to_string(index=False))
 
