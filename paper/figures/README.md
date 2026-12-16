@@ -33,7 +33,7 @@ fc-match -f %{family}
   - **Fig. 3** (`scripts/v2_render_main.R`): Shared contrast coefficients, variance-constrained conditional null vs observed fractions, paired sample-splitting changes (split minus shared), and known-truth validation across 1,000 independent 56-arm simulated networks (shared, split, and oracle).
   - **Fig. 4** (`scripts/v2_render_main.R`): Uncapped reuse allocation vs contrast multiplicity, R2 RMSE across strategies, paired gains across R2/R1/R0, and 20% pilot adaptive allocation (100 trials).
 - **Supplementary figures** (`supplementary/figS1.{pdf,png}` through `supplementary/figS5.{pdf,png}`, via `scripts/v2_render_supp.R`):
-  - **Fig. S1**: Technical partition sensitivity (within-partition resampling, leave-one-partition effects, Replogle *FDPS* representation across 6 GEM groups, partition-balanced splits).
+  - **Fig. S1**: Technical partition sensitivity (within-partition resampling, leave-one-partition effects, Replogle *FDPS* guide concentration and refitted non-*FDPS* exclusion, partition-balanced splits).
   - **Fig. S2**: UMI sampling depth and variance (multinomial and hypergeometric scatters with 22 concordant BY candidates, 20-draw arm variance ratios, sign agreement across 20 draws).
   - **Fig. S3**: Calibration and power (marginal power, deep-tail null rejection, complete-family global-null rejection and mixed-family FDP at $B = 199,999$, parametric stress tests, mixed-family sensitivity).
   - **Fig. S4**: Alternative normalisation/scoring, retained Hallmark gene counts, pointwise intervals for the 144 small-mean records, and single-arm mean effects.

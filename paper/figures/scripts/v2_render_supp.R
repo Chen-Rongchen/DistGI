@@ -90,22 +90,45 @@ draw_figS1 <- function() {
          y = expression("Leave-one-out " * italic(I)[V])) +
     theme_v2()
 
-  # c: FDPS representation across Replogle GEM groups 1-6
+  # c: Replogle guide concentration (full 36-pair family + refitted non-FDPS)
+  nf <- read_v2("non_FDPS")
   cov <- read_v2("replogle_coverage")
   gcols <- setdiff(names(cov), "arm")
-  is_fdps <- grepl("FDPS", cov$arm)
+  is_fdps_arm <- grepl("FDPS", cov$arm)
+  gem_fracs <- sapply(gcols, function(k) sum(cov[[k]][is_fdps_arm]) / sum(cov[[k]]))
+  gem_note <- sprintf("GEM 1\u20136 FDPS share:\n%.1f\u2013%.1f%% of cells",
+                      min(gem_fracs) * 100, max(gem_fracs) * 100)
+
+  m_b  <- grepl("FDPSb", re$pair_id)
+  m_o  <- grepl("FDPS", re$pair_id) & !m_b
+  m_nf <- !grepl("FDPS", re$pair_id)
+  lvls_c <- c("sgFDPSb\n(23 pairs)", "Other FDPS\n(2 pairs)",
+              "Non-FDPS\n(11 pairs)", "Non-FDPS\n(refit)")
   dc <- tibble::tibble(
-    gem  = factor(gcols, levels = gcols),
-    frac = sapply(gcols, function(k) sum(cov[[k]][is_fdps]) / sum(cov[[k]]))
+    grp = factor(rep(lvls_c, each = 2), levels = lvls_c),
+    adj = factor(rep(c("BY", "BH"), 4), levels = c("BY", "BH")),
+    cnt = c(sum(re$q_BY[m_b]  <= .05), sum(re$q_BH[m_b]  <= .05),
+            sum(re$q_BY[m_o]  <= .05), sum(re$q_BH[m_o]  <= .05),
+            sum(re$q_BY[m_nf] <= .05), sum(re$q_BH[m_nf] <= .05),
+            sum(nf$q_BY       <= .05), sum(nf$q_BH       <= .05))
   )
-  pc <- ggplot(dc, aes(gem, frac)) +
-    geom_col(fill = DISTGI$replogle, width = 0.68) +
-    annotate("text", x = 3.5, y = 0.445, label = "BY / BH: All 7 / 72   \u00b7   Excl. FDPS 0 / 0",
-             size = fs(8.0), colour = DISTGI$ink, hjust = 0.5) +
-    scale_y_continuous(limits = c(0, 0.48), breaks = seq(0, 0.4, 0.1), expand = expansion(mult = c(0, 0.02))) +
-    labs(x = "Replogle GEM group", y = "Fraction of cells in FDPS arms") +
+  pc <- ggplot(dc, aes(grp, cnt, fill = adj)) +
+    geom_vline(xintercept = 3.5, linetype = "dashed", linewidth = 0.35, colour = DISTGI$gray) +
+    geom_col(position = position_dodge(width = 0.72), width = 0.64) +
+    geom_text(aes(label = cnt), position = position_dodge(width = 0.72),
+              vjust = -0.35, size = fs(8.0), colour = DISTGI$ink) +
+    annotate("text", x = 2.48, y = 63, label = "Full family\n(7 BY / 72 BH)",
+             size = fs(8.0), colour = DISTGI$gray, hjust = 0.5, lineheight = 0.95) +
+    annotate("text", x = 2.48, y = 37, label = gem_note,
+             size = fs(8.0), colour = DISTGI$ink, hjust = 0.5, lineheight = 0.95) +
+    annotate("text", x = 4.02, y = 63, label = "Excl. FDPS\n(550 tests)",
+             size = fs(8.0), colour = DISTGI$gray, hjust = 0.5, lineheight = 0.95) +
+    scale_fill_manual(values = c(BY = DISTGI$replogle, BH = "#A8DEC9")) +
+    scale_y_continuous(limits = c(0, 76), breaks = c(0, 20, 40, 60), expand = expansion(mult = c(0, 0.02))) +
+    labs(x = NULL, y = "Selected records") +
     theme_v2() +
-    theme(panel.grid.major.x = element_blank())
+    theme(panel.grid.major.x = element_blank(),
+          axis.text.x = element_text(size = 8.0, colour = DISTGI$ink, lineheight = 0.95))
 
   # d: Partition-balanced sample splits
   bs <- read_v2("blocked_split") %>% filter(score == "log")
@@ -127,7 +150,7 @@ draw_figS1 <- function() {
     pg_panel(pa,  2.5,  9.5, 84.5, 53.0)
     pg_head("b", "Leave-one-partition effects",    97.0, top = 4.5)
     pg_panel(pb, 92.5,  9.5, 84.5, 53.0)
-    pg_head("c", "FDPS representation",             7.0, top = 68.5)
+    pg_head("c", "Replogle guide concentration",    7.0, top = 68.5)
     pg_panel(pc,  2.5, 73.5, 84.5, 53.0)
     pg_head("d", "Partition-balanced sample splits", 97.0, top = 68.5)
     pg_panel(pd, 92.5, 73.5, 84.5, 53.0)
