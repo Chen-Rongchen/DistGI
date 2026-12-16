@@ -237,24 +237,56 @@ draw_fig3 <- function() {
     scale_colour_manual(values = DS_COLS) +
     scale_fill_manual(values = DS_COLS, guide = "none") +
     scale_x_continuous(limits = c(-0.52, 0.03), breaks = seq(-0.5, 0, 0.1), labels = lbl_minus) +
-    labs(x = "Separate \u2212 shared", y = NULL) +
+    labs(x = "Split \u2212 shared", y = NULL) +
     theme_v2() +
     theme(panel.grid.major.y = element_blank())
 
-  # Panel d: Paired capping interaction
-  dd <- dif %>%
-    filter(analysis == "gamma") %>%
+  # Panel d: Known-truth network validation (pooled across concordant narrower & wider strata)
+  tr_raw <- read_v2("TableS4_truth") %>%
+    filter(scenario %in% c("zero_interaction", "buffering", "reinforcement")) %>%
+    group_by(scenario) %>%
+    summarise(
+      Shared = sum(coupled * observed_pairs) / sum(observed_pairs),
+      Split  = sum(decoupled * observed_pairs) / sum(observed_pairs),
+      Oracle = mean(oracle),
+      .groups = "drop"
+    ) %>%
     mutate(
-      stratum = factor(ifelse(stat == "narrow_frac", "Narrow", "Wide"), levels = c("Wide", "Narrow")),
-      lbl = fmt_minus(sprintf("%+.3f", median))
+      scen_lbl = factor(
+        c(zero_interaction = "No\ninteraction",
+          buffering        = "True\nbuffering",
+          reinforcement    = "True\nreinforcement")[scenario],
+        levels = c("True\nreinforcement", "True\nbuffering", "No\ninteraction")
+      )
     )
-  pd <- ggplot(dd, aes(median, stratum)) +
-    geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.35, colour = DISTGI$gray) +
-    geom_segment(aes(x = lo, xend = hi, y = stratum, yend = stratum), linewidth = 0.95, lineend = "round", colour = DISTGI$norman) +
-    geom_point(size = 2.5, colour = "white", fill = DISTGI$norman, shape = 21, stroke = 0.7) +
-    geom_text(aes(label = lbl), vjust = -1.1, size = fs(8.2), colour = DISTGI$ink) +
-    scale_x_continuous(limits = c(-0.25, 0.05), breaks = seq(-0.25, 0.05, 0.05), labels = lbl_minus) +
-    labs(x = expression(italic("γ")[shared] ~ "−" ~ italic("γ")[separate]), y = NULL) +
+  tr_long <- tr_raw %>%
+    pivot_longer(c(Shared, Split, Oracle), names_to = "method", values_to = "val") %>%
+    mutate(method = factor(method, levels = c("Shared", "Split", "Oracle")))
+  tr_cols   <- c("Shared" = DISTGI$norman, "Split" = DISTGI$replogle, "Oracle" = DISTGI$wessels)
+  tr_shapes <- c("Shared" = 16, "Split" = 15, "Oracle" = 18)
+  # Slight vertical nudge on No interaction so Split (0.499) and Oracle (0.497) are both clearly visible
+  tr_long <- tr_long %>%
+    mutate(y_num = as.numeric(scen_lbl) + ifelse(scenario == "zero_interaction" & method == "Oracle", -0.22, 0))
+
+  pd <- ggplot() +
+    geom_vline(xintercept = 0.5, linetype = "dashed", linewidth = 0.35, colour = DISTGI$gray) +
+    geom_segment(
+      data = tr_raw,
+      aes(x = Shared - 0.025, xend = Split + 0.028, y = as.numeric(scen_lbl), yend = as.numeric(scen_lbl)),
+      colour = DISTGI$gray, linewidth = 0.65,
+      arrow = arrow(length = unit(1.5, "mm"), type = "closed")
+    ) +
+    geom_point(
+      data = tr_long,
+      aes(val, y_num, colour = method, shape = method),
+      size = 2.65
+    ) +
+    scale_colour_manual(values = tr_cols) +
+    scale_shape_manual(values = tr_shapes) +
+    scale_y_continuous(breaks = 1:3, labels = levels(tr_raw$scen_lbl), limits = c(0.55, 3.45)) +
+    scale_x_continuous(limits = c(0.08, 0.98), breaks = seq(0.2, 0.9, 0.2),
+                       labels = function(x) sprintf("%.1f", x)) +
+    labs(x = "Buffering fraction", y = NULL) +
     theme_v2() +
     theme(panel.grid.major.y = element_blank())
 
@@ -263,10 +295,10 @@ draw_fig3 <- function() {
     pg_panel(pa,  2.5, 11.5, 83.0, 48.0)
     pg_head("b", "Conditional null and observed", 97.0, top = 4.5)
     pg_panel(pb, 92.5,  9.5, 85.0, 52.0)
-    pg_head("c", "Paired change after separation", 7.0, top = 67.5)
+    pg_head("c", "Paired change after splitting",  7.0, top = 67.5)
     pg_panel(pc,  2.5, 72.5, 84.5, 52.0)
-    pg_head("d", "Paired capping interaction",    97.0, top = 67.5)
-    pg_panel(pd, 92.5, 75.5, 85.0, 48.0)
+    pg_head("d", "Known-truth network validation", 97.0, top = 67.5)
+    pg_panel(pd, 92.5, 72.5, 85.0, 52.0)
   })
   cat("Fig. 3 OK\n")
 }

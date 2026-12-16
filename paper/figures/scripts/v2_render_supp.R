@@ -118,7 +118,7 @@ draw_figS1 <- function() {
     geom_point(size = 2.2) +
     scale_colour_manual(values = DS_COLS) +
     scale_x_continuous(limits = c(-0.58, 0.04), breaks = seq(-0.5, 0, 0.1), labels = lbl_minus) +
-    labs(x = "Separate \u2212 shared", y = NULL) +
+    labs(x = "Split \u2212 shared", y = NULL) +
     theme_v2() +
     theme(panel.grid.major.y = element_blank())
 
@@ -406,40 +406,67 @@ draw_figS4 <- function() {
   cat("Fig. S4 OK\n")
 }
 
-# Fig. S5 shares the unified theme across all three scenarios with a common legend and y-axis scale.
+## ============================================================================
+## FIGURE S5 | Paired 2 x 2 downsampling sensitivity (Norman, 100 repeats)
+## ============================================================================
 draw_figS5 <- function() {
-  dat <- read_v2("TableS4_truth") %>%
-    filter(scenario != "all_zero") %>%
-    pivot_longer(c(coupled, decoupled, oracle), names_to = "method", values_to = "fraction") %>%
-    mutate(method = factor(method, levels = c("coupled", "decoupled", "oracle")),
-           direction = factor(stratum, levels = c("narrower", "wider"),
-                              labels = c("Narrower", "Wider")))
-  keys <- c("zero_interaction", "buffering", "reinforcement")
-  titles <- c("No interaction", "Buffering", "Reinforcement")
-  cols <- c(DISTGI$norman, DISTGI$replogle, DISTGI$wessels)
-  shapes <- c(16, 15, 18)
-  plots <- lapply(keys, function(key) {
-    ggplot(filter(dat, scenario == key), aes(direction, fraction, colour = method, shape = method)) +
-      geom_hline(yintercept = 0.5, colour = DISTGI$gray, linewidth = 0.35, linetype = "dashed") +
-      geom_point(position = position_dodge(width = 0.64), size = 2.45, stroke = 0.2) +
-      scale_colour_manual(values = cols) +
-      scale_shape_manual(values = shapes) +
-      scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25), labels = percent_format(accuracy = 1),
-                         expand = expansion(mult = c(0, .015))) +
-      labs(x = NULL, y = if (key == keys[1]) "Apparent buffering" else NULL) +
-      theme_v2() + theme(legend.position = "none", panel.grid.major.x = element_blank())
-  })
-  pg_render_both(file.path(OUT, "figS5.pdf"), file.path(OUT, "figS5.png"), 180, 72, function() {
-    for (i in 1:3) {
-      pg_head(letters[i], titles[i], c(7, 69, 128)[i], top = 4.5)
-      pg_panel(plots[[i]], c(1.5, 63.5, 122.5)[i], 17, c(61, 56, 56)[i], 54)
-    }
-    xx <- c(42, 72, 105)
-    grid.points(unit(xx,"mm"), unit(rep(60,3),"mm"), pch = shapes, size = unit(2.5,"mm"), gp = gpar(col=cols))
-    for (i in 1:3) {
-      pg_text(c("Coupled", "Decoupled", "True-direction oracle")[i], xx[i]+3, 12,
-              size = 8.2, just = c("left","center"))
-    }
+  cap <- read_old("_stage2/nt_counterfactual_repeats") %>%
+    mutate(
+      cond = factor(
+        c(full = "Full", nt_capped = "NT cap", other_capped = "Non-NT", all_capped = "All cap")[condition],
+        levels = c("All cap", "Non-NT", "NT cap", "Full")
+      ),
+      Method = factor(ifelse(kind == "coupled", "Shared", "Split"), levels = c("Shared", "Split"))
+    )
+
+  mk_cap_panel <- function(col_nm) {
+    sm <- cap %>%
+      group_by(cond, Method) %>%
+      summarise(
+        med = median(.data[[col_nm]]),
+        lo  = quantile(.data[[col_nm]], 0.025),
+        hi  = quantile(.data[[col_nm]], 0.975),
+        .groups = "drop"
+      )
+    ggplot(sm, aes(med, cond, colour = Method, shape = Method)) +
+      geom_vline(xintercept = 0.5, linetype = "dashed", linewidth = 0.35, colour = DISTGI$gray) +
+      geom_errorbar(aes(xmin = lo, xmax = hi), width = 0, linewidth = 0.85, orientation = "y",
+                    position = position_dodge(width = 0.48)) +
+      geom_point(size = 2.2, position = position_dodge(width = 0.48)) +
+      scale_colour_manual(values = c("Shared" = DISTGI$norman, "Split" = DISTGI$replogle)) +
+      scale_shape_manual(values = c("Shared" = 16, "Split" = 15)) +
+      scale_x_continuous(limits = c(0.28, 1.00), breaks = seq(0.3, 0.9, 0.2)) +
+      labs(x = "Buffering fraction", y = NULL) +
+      theme_v2() +
+      theme(panel.grid.major.y = element_blank())
+  }
+
+  pa <- mk_cap_panel("narrow_frac")
+  pb <- mk_cap_panel("wide_frac")
+
+  dif <- read_v2("paired") %>%
+    filter(analysis == "gamma") %>%
+    mutate(
+      stratum = factor(ifelse(stat == "narrow_frac", "Narrow", "Wide"), levels = c("Wide", "Narrow")),
+      lbl = fmt_minus(sprintf("%+.3f", median))
+    )
+  pc <- ggplot(dif, aes(median, stratum)) +
+    geom_vline(xintercept = 0, linetype = "dashed", linewidth = 0.35, colour = DISTGI$gray) +
+    geom_segment(aes(x = lo, xend = hi, y = stratum, yend = stratum), linewidth = 0.95, lineend = "round", colour = DISTGI$norman) +
+    geom_point(size = 2.5, colour = "white", fill = DISTGI$norman, shape = 21, stroke = 0.7) +
+    geom_text(aes(label = lbl), vjust = -1.1, size = fs(8.0), colour = DISTGI$ink) +
+    scale_x_continuous(limits = c(-0.25, 0.05), breaks = seq(-0.2, 0.0, 0.1), labels = lbl_minus) +
+    labs(x = expression(italic("γ")[shared] ~ "−" ~ italic("γ")[split]), y = NULL) +
+    theme_v2() +
+    theme(panel.grid.major.y = element_blank())
+
+  pg_render_both(file.path(OUT, "figS5.pdf"), file.path(OUT, "figS5.png"), 180, 74, function() {
+    pg_head("a", "Narrower single arms",        7.0, top = 4.5)
+    pg_panel(pa,   1.5, 10.5, 59.0, 61.5)
+    pg_head("b", "Wider single arms",          68.0, top = 4.5)
+    pg_panel(pb,  62.5, 10.5, 59.0, 61.5)
+    pg_head("c", "Paired capping interaction", 129.0, top = 4.5)
+    pg_panel(pc, 123.5, 16.5, 54.5, 55.5)
   })
   cat("Fig. S5 OK\n")
 }
