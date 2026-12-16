@@ -92,18 +92,11 @@ draw_figS1 <- function() {
 
   # c: Replogle guide concentration (full 36-pair family + refitted non-FDPS)
   nf <- read_v2("non_FDPS")
-  cov <- read_v2("replogle_coverage")
-  gcols <- setdiff(names(cov), "arm")
-  is_fdps_arm <- grepl("FDPS", cov$arm)
-  gem_fracs <- sapply(gcols, function(k) sum(cov[[k]][is_fdps_arm]) / sum(cov[[k]]))
-  gem_note <- sprintf("GEM 1\u20136 FDPS share:\n%.1f\u2013%.1f%% of cells",
-                      min(gem_fracs) * 100, max(gem_fracs) * 100)
-
   m_b  <- grepl("FDPSb", re$pair_id)
   m_o  <- grepl("FDPS", re$pair_id) & !m_b
   m_nf <- !grepl("FDPS", re$pair_id)
   lvls_c <- c("sgFDPSb\n(23 pairs)", "Other FDPS\n(2 pairs)",
-              "Non-FDPS\n(11 pairs)", "Non-FDPS\n(refit)")
+              "Non-FDPS\n(11 pairs)", "Excl. FDPS\n(refit)")
   dc <- tibble::tibble(
     grp = factor(rep(lvls_c, each = 2), levels = lvls_c),
     adj = factor(rep(c("BY", "BH"), 4), levels = c("BY", "BH")),
@@ -117,12 +110,6 @@ draw_figS1 <- function() {
     geom_col(position = position_dodge(width = 0.72), width = 0.64) +
     geom_text(aes(label = cnt), position = position_dodge(width = 0.72),
               vjust = -0.35, size = fs(8.0), colour = DISTGI$ink) +
-    annotate("text", x = 2.48, y = 63, label = "Full family\n(7 BY / 72 BH)",
-             size = fs(8.0), colour = DISTGI$gray, hjust = 0.5, lineheight = 0.95) +
-    annotate("text", x = 2.48, y = 37, label = gem_note,
-             size = fs(8.0), colour = DISTGI$ink, hjust = 0.5, lineheight = 0.95) +
-    annotate("text", x = 4.02, y = 63, label = "Excl. FDPS\n(550 tests)",
-             size = fs(8.0), colour = DISTGI$gray, hjust = 0.5, lineheight = 0.95) +
     scale_fill_manual(values = c(BY = DISTGI$replogle, BH = "#A8DEC9")) +
     scale_y_continuous(limits = c(0, 76), breaks = c(0, 20, 40, 60), expand = expansion(mult = c(0, 0.02))) +
     labs(x = NULL, y = "Selected records") +

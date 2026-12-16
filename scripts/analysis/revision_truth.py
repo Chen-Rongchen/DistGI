@@ -42,32 +42,57 @@ def simulate():
 
 
 def summary(raw):
-    records = []
-    for (setting,group), block in raw.groupby(['scenario','stratum'],sort=False):
-        row = dict(scenario=setting,stratum=group,runs=len(block),cells_per_half=HALF,
-                   single_abs=block.single_abs.iloc[0],true_IV=block.true_IV.iloc[0],
-                   observed_pairs=block.observed_n.sum(),empty_networks=(block.observed_n==0).sum())
+    def summarise_block(setting, group, block, single_abs, true_iv):
+        row = dict(
+            scenario=setting, stratum=group, runs=len(block), cells_per_half=HALF,
+            single_abs=single_abs, true_IV=true_iv,
+            observed_pairs=int(block.observed_n.sum()),
+            empty_networks=int((block.observed_n == 0).sum()),
+        )
         # Ratio-estimator linearised influence contributions across independent networks, including empty strata.
-        def record(key,value,influence):
-            row[key] = value
-            row[key+'_mcse'] = influence.std(ddof=1)/np.sqrt(len(block))
+        def record(key, value, influence):
+            row[key] = float(value)
+            row[key + '_mcse'] = float(influence.std(ddof=1) / np.sqrt(len(block)))
             return value, influence
 
-        def fraction(key,num,den):
-            value = num.sum()/den.sum()
-            return record(key,value,(num-value*den)/den.mean())
+        def fraction(key, num, den):
+            value = num.sum() / den.sum()
+            return record(key, value, (num - value * den) / den.mean())
 
-        c,ic = fraction('coupled',block.shared_hits,block.observed_n)
-        d,id_ = fraction('decoupled',block.separate_hits,block.observed_n)
-        record('separate_minus_shared',d-c,id_-ic)
-        if setting!='all_zero':
-            o,io = fraction('oracle',block.oracle_hits,block.oracle_n)
-            record('separate_minus_oracle',d-o,id_-io)
-            fraction('single_sign_error',block.single_errors,pd.Series(10,index=block.index))
-            fraction('stratum_contamination',block.stratum_errors,block.observed_n)
-        records.append(row)
+        c, ic = fraction('shared', block.shared_hits, block.observed_n)
+        d, id_ = fraction('split', block.separate_hits, block.observed_n)
+        record('split_minus_shared', d - c, id_ - ic)
+        if setting != 'all_zero':
+            o, io = fraction('oracle', block.oracle_hits, block.oracle_n)
+            record('split_minus_oracle', d - o, id_ - io)
+            fraction('single_sign_error', block.single_errors, pd.Series(10.0, index=block.index))
+            fraction('stratum_contamination', block.stratum_errors, block.observed_n)
+        return row
+
+    records = []
+    for setting in ['zero_interaction', 'buffering', 'reinforcement']:
+        sblk = raw[raw.scenario == setting]
+        for group in ['narrower', 'wider']:
+            blk = sblk[sblk.stratum == group].sort_values('replicate')
+            records.append(summarise_block(setting, group, blk, float(blk.single_abs.iloc[0]), float(blk.true_IV.iloc[0])))
+        pblk = (
+            sblk.groupby('replicate', as_index=False)
+            .agg(
+                observed_n=('observed_n', 'sum'),
+                shared_hits=('shared_hits', 'sum'),
+                separate_hits=('separate_hits', 'sum'),
+                oracle_n=('oracle_n', 'sum'),
+                oracle_hits=('oracle_hits', 'sum'),
+                single_errors=('single_errors', 'first'),
+                stratum_errors=('stratum_errors', 'sum'),
+            )
+            .sort_values('replicate')
+        )
+        pooled_iv = 0.0 if setting == 'zero_interaction' else np.nan
+        records.append(summarise_block(setting, 'pooled', pblk, 0.2, pooled_iv))
+    az = raw[raw.scenario == 'all_zero'].sort_values('replicate')
+    records.append(summarise_block('all_zero', 'pooled', az, 0.0, 0.0))
     return pd.DataFrame(records)
-
 
 def reference():
     frames = []

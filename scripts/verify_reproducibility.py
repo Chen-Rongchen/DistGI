@@ -134,18 +134,21 @@ def main() -> int:
               f"{med_v:.3f} [{lo_v:.3f}, {hi_v:.3f}]")
 
     truth = pd.read_csv(T2 / "TableS4_truth.tsv", sep="\t")
-    check("TableS4_truth rows == 7 (1000 runs each)", len(truth) == 7 and (truth.runs == 1000).all())
-    for scen, strat, wc, wd in [
+    check("TableS4_truth rows == 10 (1000 runs each)", len(truth) == 10 and (truth.runs == 1000).all())
+    for scen, strat, ws, wp in [
         ("zero_interaction", "narrower", 0.8116, 0.4980),
         ("zero_interaction", "wider", 0.8177, 0.5007),
+        ("zero_interaction", "pooled", 0.8148, 0.4994),
         ("buffering", "narrower", 0.9094, 0.6163),
+        ("buffering", "pooled", 0.9143, 0.6183),
         ("reinforcement", "narrower", 0.6280, 0.3799),
+        ("reinforcement", "pooled", 0.6289, 0.3828),
         ("all_zero", "pooled", 0.8732, 0.4969),
     ]:
         r = truth[(truth.scenario == scen) & (truth.stratum == strat)].iloc[0]
-        check(f"Truth {scen}/{strat} coupled~{wc:.4f}, decoupled~{wd:.4f}",
-              abs(float(r.coupled) - wc) < 5e-4 and abs(float(r.decoupled) - wd) < 5e-4,
-              f"{r.coupled:.4f} -> {r.decoupled:.4f}")
+        check(f"Truth {scen}/{strat} shared~{ws:.4f}, split~{wp:.4f}",
+              abs(float(r.shared) - ws) < 5e-4 and abs(float(r.split) - wp) < 5e-4,
+              f"{r.shared:.4f} -> {r.split:.4f}")
 
     # 7. Allocation theory, R2/R1/R0 replay, and 20% pilot simulations
     eff = pd.read_csv(T1 / "allocation_efficiency_theory.tsv", sep="\t").set_index("dataset")
@@ -169,8 +172,8 @@ def main() -> int:
 
     # 8. Supplementary Tables S1-S4 workbook integrity
     wb = openpyxl.load_workbook(SD / "Tables_S1-S4.xlsx", data_only=True)
-    check("Tables_S1-S4.xlsx sheets == 4 expected sheets",
-          wb.sheetnames == ["S1_inventory", "S2_sensitivity", "S3_pilot_candidates", "S4_truth"],
+    check("Tables_S1-S4.xlsx sheets == 5 expected sheets",
+          wb.sheetnames == ["S1_inventory", "S2_sensitivity", "S3a_pilot", "S3b_candidates", "S4_truth"],
           str(wb.sheetnames))
 
     # 9. Core constrained bootstrap unit check

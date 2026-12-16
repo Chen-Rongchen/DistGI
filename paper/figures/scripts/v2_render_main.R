@@ -241,15 +241,15 @@ draw_fig3 <- function() {
     theme_v2() +
     theme(panel.grid.major.y = element_blank())
 
-  # Panel d: Known-truth network validation (pooled across concordant narrower & wider strata)
+  # Panel d: Known-truth network validation (pooled concordant-stratum rows in TableS4_truth)
   tr_raw <- read_v2("TableS4_truth") %>%
-    filter(scenario %in% c("zero_interaction", "buffering", "reinforcement")) %>%
-    group_by(scenario) %>%
-    summarise(
-      Shared = sum(coupled * observed_pairs) / sum(observed_pairs),
-      Split  = sum(decoupled * observed_pairs) / sum(observed_pairs),
-      Oracle = mean(oracle),
-      .groups = "drop"
+    filter(scenario %in% c("zero_interaction", "buffering", "reinforcement"),
+           stratum == "pooled") %>%
+    transmute(
+      scenario,
+      Shared = shared,
+      Split  = split,
+      Oracle = oracle
     ) %>%
     mutate(
       scen_lbl = factor(
