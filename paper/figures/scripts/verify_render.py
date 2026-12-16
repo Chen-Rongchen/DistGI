@@ -10,15 +10,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FIGURES = [
-    ("final/fig1.pdf", "Fig. 1"),
-    ("final/fig2.pdf", "Fig. 2"),
-    ("final/fig3.pdf", "Fig. 3"),
-    ("final/fig4.pdf", "Fig. 4"),
+    ("final/fig1.pdf",          "Fig. 1"),
+    ("final/fig2.pdf",          "Fig. 2"),
+    ("final/fig3.pdf",          "Fig. 3"),
     ("supplementary/figS1.pdf", "Fig. S1"),
     ("supplementary/figS2.pdf", "Fig. S2"),
     ("supplementary/figS3.pdf", "Fig. S3"),
     ("supplementary/figS4.pdf", "Fig. S4"),
-    ("supplementary/figS5.pdf", "Fig. S5"),
 ]
 ALLOWED_FONTS = {"ArialMT", "Arial-BoldMT", "Arial-ItalicMT", "Arial-BoldItalicMT"}
 
