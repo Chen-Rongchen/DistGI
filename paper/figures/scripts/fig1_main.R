@@ -357,7 +357,7 @@ draw_fig1 <- function() {
 
   g_txt("Reuse-only baseline", 139.0, 70.6, size = 8.0, col = DISTGI$norman, face = "plain")
   g_math(139.0, 78.6, list(
-    t_it("n"), t_ss("a", "*", sub_it = TRUE),
+    t_it("n"), t_ss("a", "reuse", sub_it = TRUE),
     t_sp(1.3), t_prop(), t_sp(1.5),
     t_sqrt(list(t_it("r"), t_sub("a", TRUE)))
   ), sz = 10.2, col = DISTGI$norman)
