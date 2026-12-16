@@ -2,15 +2,15 @@
 
 [Changelog](CHANGELOG.md) · [License](LICENSE) · [Methods overview](docs/methods_overview.md) · [Data sources](docs/data_sources.md) · [FDPS integrity summary](docs/fdps_integrity_summary.md)
 
-DistGI is an analysis and experimental-design framework for four-arm variance (dispersion) interaction inference in combinatorial single-cell perturbation screens. In a four-arm design comprising a non-targeting control ($\mathrm{NT}$), two single perturbations ($A$, $B$), and their double perturbation ($AB$), DistGI evaluates the log-variance interaction contrast
+DistGI is an analysis and experimental-design framework for four-arm variance (dispersion) interactions in combinatorial single-cell perturbation screens. In a four-arm design comprising a non-targeting control (NT), two single perturbations (*A*, *B*), and their double perturbation (*AB*), DistGI evaluates the log-variance interaction contrast:
 
-$$I_V = \log s_{AB}^2 - \log s_A^2 - \log s_B^2 + \log s_{\mathrm{NT}}^2$$
+> <i>I</i><sub>V</sub> = log <i>s</i><sup>2</sup><sub><i>AB</i></sub> − log <i>s</i><sup>2</sup><sub><i>A</i></sub> − log <i>s</i><sup>2</sup><sub><i>B</i></sub> + log <i>s</i><sup>2</sup><sub>NT</sub>
 
-measuring departure from the multiplicative variance reference $V_{AB}^{(0)} = V_A V_B / V_{\mathrm{NT}}$. The framework:
+measuring departure from the multiplicative variance reference <i>V</i><sub><i>AB</i></sub><sup>(0)</sup> = <i>V</i><sub><i>A</i></sub><i>V</i><sub><i>B</i></sub> / <i>V</i><sub>NT</sub>. The framework:
 
 1. **Defines the four-arm variance reference** across three public screens (15,450 pair–program records) and audits the finite-sample calibration limits of single-record testing, including sequencing-depth sensitivity, guide concentration and alternative scoring.
-2. **Diagnoses shared-arm estimation dependence** arising from the local cross-covariance $H\Sigma C^\top$ using both directions of each split. Pairing within halves and across halves uses the same cells and estimates. We benchmark both pairings in 1,000 independent 56-arm networks with known interactions.
-3. **Derives reuse-based cell allocation** from the network contrast covariance trace $L(n) = P^{-1}\sum_{p=1}^P \operatorname{tr}(C_{\mathrm{net}}\Sigma_p C_{\mathrm{net}}^\top) \approx \sum_a r_a w_a / n_a$, yielding $n_a^* \propto \sqrt{r_a w_a}$ and the practical reuse baseline $n_a^{\mathrm{reuse}} \propto \sqrt{r_a}$, evaluated across empirical resampling regimes (R0–R2) and 100-replicate 20% pilot simulations.
+2. **Diagnoses shared-arm estimation dependence** arising from the local cross-covariance <i>H</i>Σ<i>C</i><sup>⊤</sup> using both directions of each split. Pairing within halves and across halves uses the same cells and estimates. We benchmark both pairings in 1,000 independent 56-arm networks with known interactions.
+3. **Derives reuse-based cell allocation** from the network contrast covariance trace <i>L</i>(<i>n</i>) = <i>P</i><sup>−1</sup> Σ<sub><i>p</i></sub> tr(<i>C</i><sub>net</sub> Σ<sub><i>p</i></sub> <i>C</i><sub>net</sub><sup>⊤</sup>) ≈ Σ<sub><i>a</i></sub> <i>r</i><sub><i>a</i></sub><i>w</i><sub><i>a</i></sub> / <i>n</i><sub><i>a</i></sub>, yielding <i>n</i><sub><i>a</i></sub><sup>*</sup> ∝ √(<i>r</i><sub><i>a</i></sub><i>w</i><sub><i>a</i></sub>) and the practical reuse baseline <i>n</i><sub><i>a</i></sub><sup>reuse</sup> ∝ √<i>r</i><sub><i>a</i></sub>, evaluated across empirical resampling regimes (R0–R2) and 100-replicate 20% pilot simulations.
 
 This repository (`v2.3.0`) accompanies *"Shared perturbation structure shapes the interpretation and precision of variance interactions in single-cell combinatorial screens"* and provides all analysis scripts, frozen summary tables (`results/tables_v23/`, `results/tables_v2/` and `results/tables/`), supplementary workbooks (`paper/source_data/Tables_S1-S4.xlsx`), and the pure-R figure pipeline reproducing **Figures 1–3** and **Supplementary Figures S1–S4** (seven figures in total).
 
@@ -64,4 +64,4 @@ Raw single-cell count matrices and processed `.h5ad` files (~12 GB) are excluded
 
 ## Citation
 
-Cite [DistGI v2.3.0](https://github.com/Chen-Rongchen/DistGI/tree/v2.3.0) and the primary screens using [CITATION.cff](CITATION.cff). The [v2.2.0 Zenodo archive](https://doi.org/10.5281/zenodo.25298277) contains the earlier one-way analysis.
+Cite [DistGI v2.3.0](https://github.com/Chen-Rongchen/DistGI/tree/v2.3.0) and the primary screens using [CITATION.cff](CITATION.cff).
