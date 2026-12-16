@@ -2,9 +2,9 @@ cff-version: 1.2.0
 message: Cite DistGI if you use this software or reproducible analysis pipeline.
 title: "Shared perturbation structure shapes the interpretation and precision of variance interactions in single-cell combinatorial screens"
 type: software
-version: 2.2.0
-date-released: 2026-12-16
-doi: 10.5281/zenodo.25298277
+version: 2.3.0
+date-released: 2026-12-17
+url: https://github.com/Chen-Rongchen/DistGI/tree/v2.3.0
 license: MIT
 repository-code: https://github.com/Chen-Rongchen/DistGI
 authors:

@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.3.0 — 2026-12-17
+
+- Compare within-half and cross-half pairings on identical observations. Preserve the v2.2.0 one-way results for comparison.
+- Update Figures 2 and S4, Table S4, the seven captions and source mappings. Report paired changes across 100 splits and network-level Monte Carlo errors for 1,000 simulated networks.
+- Add the two-way analysis tasks and checks for both classification directions and the supplementary workbook.
+
 ## v2.0.0 — 2026-12-16
 
 Major methodological and reproducibility revision accompanying *"Shared perturbation structure shapes dispersion-interaction inference in single-cell combinatorial screens"*.

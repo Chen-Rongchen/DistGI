@@ -1,4 +1,4 @@
-"""Reproducibility verification for frozen DistGI v2.0.0 summary tables, Source Data, and core math."""
+"""Reproducibility verification for frozen DistGI v2.3.0 summary tables, Source Data, and core math."""
 from __future__ import annotations
 
 import sys
@@ -9,6 +9,7 @@ import openpyxl
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
+T23 = ROOT / "results/tables_v23"
 T2 = ROOT / "results/tables_v2"
 T1 = ROOT / "results/tables"
 SD = ROOT / "paper/source_data"
@@ -83,12 +84,19 @@ def main() -> int:
     check("Four-condition BY candidates == 22 (21 neg, 1 pos)",
           len(c22) == 22 and int((c22.V_raw < 0).sum()) == 21 and int((c22.V_raw > 0).sum()) == 1)
 
-    cs = pd.read_csv(T2 / "candidate_splits.tsv", sep="\t")
+    cs = pd.read_csv(T23 / "candidate_splits.tsv", sep="\t")
     w19 = cs[(cs.V_raw < 0) & (cs.S_A > 0) & (cs.S_B > 0)]
     check("22 candidates 100/100 split sign match in both halves",
           len(cs) == 22 and int(cs.match_first.min()) == 100 and int(cs.match_second.min()) == 100)
     check("19 negative wide-wide candidates: 1789/1900 wide-first, 1789/1789 neg-second",
           len(w19) == 19 and int(w19.wide_first.sum()) == 1789 and int(w19.wide_first_negative_second.sum()) == 1789)
+
+    check("19 negative wide-wide candidates: 1808/1900 wide-second, 1808/1808 neg-first",
+          int(w19.wide_second.sum()) == 1808 and int(w19.wide_second_negative_first.sum()) == 1808)
+    pairs = pd.read_csv(T23 / "paired_directions.tsv", sep="\t")
+    check("All 400 paired changes match both directions",
+          len(pairs) == 400 and np.allclose(pairs.difference, (pairs.F12+pairs.F21-pairs.F11-pairs.F22)/2)
+          and (pairs.difference < 0).all())
 
     # 4. Marginal and complete-family calibration + parametric stress checks
     marg = pd.read_csv(T2 / "marginal.tsv", sep="\t")
@@ -120,30 +128,32 @@ def main() -> int:
           int(((n_bh.M.abs() <= 0.20) & (n_bh.q_BY <= 0.05)).sum()) == 39)
 
     # 6. Shared-error conditional null, paired splits, capping, and ground-truth simulations
-    paired = pd.read_csv(T2 / "paired.tsv", sep="\t")
+    paired = pd.read_csv(T23 / "paired.tsv", sep="\t")
     for ds, stat, want in [
-        ("norman", "narrow_frac", -0.200),
-        ("norman", "wide_frac", -0.072),
-        ("wessels", "narrow_frac", -0.391),
+        ("norman", "narrow_frac", -0.208),
+        ("norman", "wide_frac", -0.076),
+        ("wessels", "narrow_frac", -0.375),
         ("wessels", "wide_frac", -0.388),
     ]:
         row = paired[(paired.dataset == ds) & (paired.analysis == "split") & (paired.stat == stat)].iloc[0]
         med_v, lo_v, hi_v = float(row["median"]), float(row["lo"]), float(row["hi"])
         check(f"{ds} split {stat} median ~ {want:.3f} (hi < 0)",
-              abs(med_v - want) < 0.002 and hi_v < 0,
+              round(med_v, 3) == want and hi_v < 0 and row["negative"] == 1,
               f"{med_v:.3f} [{lo_v:.3f}, {hi_v:.3f}]")
 
-    truth = pd.read_csv(T2 / "TableS4_truth.tsv", sep="\t")
+    truth = pd.read_csv(T23 / "TableS4_truth.tsv", sep="\t")
     check("TableS4_truth rows == 10 (1000 runs each)", len(truth) == 10 and (truth.runs == 1000).all())
     for scen, strat, ws, wp in [
-        ("zero_interaction", "narrower", 0.8116, 0.4980),
-        ("zero_interaction", "wider", 0.8177, 0.5007),
-        ("zero_interaction", "pooled", 0.8148, 0.4994),
-        ("buffering", "narrower", 0.9094, 0.6163),
-        ("buffering", "pooled", 0.9143, 0.6183),
-        ("reinforcement", "narrower", 0.6280, 0.3799),
-        ("reinforcement", "pooled", 0.6289, 0.3828),
-        ("all_zero", "pooled", 0.8732, 0.4969),
+        ("zero_interaction", "narrower", 0.8097, 0.4950),
+        ("zero_interaction", "wider", 0.8150, 0.4958),
+        ("zero_interaction", "pooled", 0.8124, 0.4954),
+        ("buffering", "narrower", 0.9115, 0.6167),
+        ("buffering", "wider", 0.9162, 0.6166),
+        ("buffering", "pooled", 0.9139, 0.6166),
+        ("reinforcement", "narrower", 0.6179, 0.3729),
+        ("reinforcement", "wider", 0.6247, 0.3807),
+        ("reinforcement", "pooled", 0.6213, 0.3769),
+        ("all_zero", "pooled", 0.8744, 0.4976),
     ]:
         r = truth[(truth.scenario == scen) & (truth.stratum == strat)].iloc[0]
         check(f"Truth {scen}/{strat} shared~{ws:.4f}, split~{wp:.4f}",
@@ -175,6 +185,12 @@ def main() -> int:
     check("Tables_S1-S4.xlsx sheets == 5 expected sheets",
           wb.sheetnames == ["S1_inventory", "S2_sensitivity", "S3a_pilot", "S3b_candidates", "S4_truth"],
           str(wb.sheetnames))
+
+    sheet = pd.DataFrame(list(wb["S4_truth"].values)[1:],columns=truth.columns)
+    check("Table S4 matches two-way network estimates",
+          (SD / "TableS4_truth.tsv").read_bytes() == (T23 / "TableS4_truth.tsv").read_bytes()
+          and sheet.iloc[:, :2].equals(truth.iloc[:, :2])
+          and np.allclose(sheet.iloc[:, 2:].astype(float),truth.iloc[:, 2:],equal_nan=True))
 
     # 9. Core constrained bootstrap unit check
     rng = np.random.default_rng(42)
