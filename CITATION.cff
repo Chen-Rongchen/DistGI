@@ -2,14 +2,23 @@ cff-version: 1.2.0
 message: Cite DistGI if you use this software or reproducible analysis pipeline.
 title: "DistGI: Shared perturbation structure and variance-interaction inference in single-cell combinatorial screens"
 type: software
-version: 2.0.0
+version: 2.1.0
 date-released: 2026-12-16
-doi: 10.5281/zenodo.25283435
 license: MIT
 repository-code: https://github.com/Chen-Rongchen/DistGI
 authors:
   - family-names: Chen
     given-names: Rongchen
+  - family-names: Ding
+    given-names: Xueyin
+  - family-names: Chen
+    given-names: Shengqiang
+  - family-names: Lou
+    given-names: Zhenbang
+  - family-names: Jiang
+    given-names: Yabo
+  - family-names: Cheng
+    given-names: Shuqun
 references:
   - type: article
     title: Exploring genetic interaction manifolds constructed from rich single-cell phenotypes
